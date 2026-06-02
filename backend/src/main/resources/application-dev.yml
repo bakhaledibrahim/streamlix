@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/moviedb_dev
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+app:
+  tmdb:
+    api-key: ${TMDB_API_KEY:241d50efcf2f6a3f37539c5e2a659167}
+
+logging:
+  level:
+    com.movieapp: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG

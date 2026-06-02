@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  redis:
+    host: localhost
+    port: 6379
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    access-token:
+      secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970337336763979244226452948404D635166546A576E5A7234753778214125442A47
+      expiration: 900000
+    refresh-token:
+      secret: 504E635266556A586E3272357538782F413F4428472B4B6250645367566B5970337336763979244226452948404D635166546A576E5A7234753778214125442A47
+      expiration: 2592000000
+    remember-me:
+      expiration: 7776000000
+  tmdb:
+    api-key: test-key
+    base-url: https://api.themoviedb.org/3
+    image-base-url: https://image.tmdb.org/t/p
+  rate-limiting:
+    enabled: false
+
+logging:
+  level:
+    com.movieapp: DEBUG

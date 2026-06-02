@@ -1,0 +1,39 @@
+target/
+**/target/
+*.jar
+*.war
+*.ear
+*.class
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Logs
+logs/
+*.log
+
+# Env
+.env
+.env.local
+*.env
+
+# Docker
+docker-compose.override.yml
+
+# Maven
+log/

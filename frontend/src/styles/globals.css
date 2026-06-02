@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@layer base {
+  * {
+    @apply border-transparent;
+  }
+
+  body {
+    @apply bg-background text-white font-sans antialiased;
+    scroll-behavior: smooth;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-glass-gradient backdrop-blur-xl border border-white/5;
+  }
+
+  .glass-hover {
+    @apply hover:bg-white/[0.08] transition-all duration-300;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-light via-accent to-neon-cyan;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20;
+  }
+
+  .skeleton {
+    @apply bg-gradient-to-r from-surface via-surface-hover to-surface bg-[length:200%_100%] animate-shimmer rounded-lg;
+  }
+
+  .hero-gradient {
+    background: linear-gradient(
+      to top,
+      rgba(11, 11, 15, 1) 0%,
+      rgba(11, 11, 15, 0.8) 40%,
+      rgba(11, 11, 15, 0.4) 70%,
+      transparent 100%
+    );
+  }
+
+  .content-row {
+    @apply relative overflow-hidden;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 2%,
+      black 98%,
+      transparent 100%
+    );
+  }
+
+  .nav-blur {
+    @apply backdrop-blur-2xl bg-background/80 border-b border-white/5;
+  }
+
+  .btn-primary {
+    @apply px-6 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-full 
+           transition-all duration-300 hover:shadow-lg hover:shadow-primary/30 
+           active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-full 
+           transition-all duration-300 backdrop-blur-lg border border-white/10
+           active:scale-95;
+  }
+
+  .btn-accent {
+    @apply px-6 py-3 bg-accent hover:bg-accent-dark text-white font-semibold rounded-full 
+           transition-all duration-300 hover:shadow-lg hover:shadow-accent/30 
+           active:scale-95;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}

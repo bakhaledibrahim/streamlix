@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: movie-config
+  namespace: movieapp
+data:
+  database-url: "jdbc:postgresql://postgres-service:5432/moviedb"
+  redis-host: "redis-service"
+  app-name: "movie-streaming-backend"
+  log-level: "INFO"
