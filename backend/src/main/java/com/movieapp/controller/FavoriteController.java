@@ -26,17 +26,19 @@ public class FavoriteController {
     @PostMapping("/movie/{id}")
     @Operation(summary = "Add movie to favorites")
     public ResponseEntity<ApiResponse<Map<String, Object>>> addMovieFavorite(
-            @CurrentUser UserPrincipal user, @PathVariable Long id) {
+            @CurrentUser UserPrincipal user, @PathVariable Long id,
+            @RequestParam String title, @RequestParam(defaultValue = "") String poster) {
         return ResponseEntity.ok(ApiResponse.success(
-                favoriteService.addFavorite(user.getId(), "movie", id)));
+                favoriteService.addFavorite(user.getId(), "movie", id, title, poster)));
     }
 
     @PostMapping("/tv/{id}")
     @Operation(summary = "Add TV series to favorites")
     public ResponseEntity<ApiResponse<Map<String, Object>>> addTvFavorite(
-            @CurrentUser UserPrincipal user, @PathVariable Long id) {
+            @CurrentUser UserPrincipal user, @PathVariable Long id,
+            @RequestParam String title, @RequestParam(defaultValue = "") String poster) {
         return ResponseEntity.ok(ApiResponse.success(
-                favoriteService.addFavorite(user.getId(), "tv", id)));
+                favoriteService.addFavorite(user.getId(), "tv", id, title, poster)));
     }
 
     @DeleteMapping("/movie/{id}")

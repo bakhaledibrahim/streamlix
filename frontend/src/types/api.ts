@@ -82,6 +82,7 @@ export interface TvDetails {
   genres: Genre[];
   networks: Network[];
   seasons: Season[];
+  originalLanguage?: string;
   createdBy: Creator[];
 }
 
@@ -197,6 +198,7 @@ export interface UserProfile {
   theme: string;
   emailVerified: boolean;
   createdAt: string;
+  roles?: string[];
 }
 
 export interface HomeData {

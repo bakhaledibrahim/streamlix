@@ -90,12 +90,20 @@ public class TmdbPersonResponse {
         private String character;
         @JsonProperty("poster_path")
         private String posterPath;
+        @JsonProperty("backdrop_path")
+        private String backdropPath;
         @JsonProperty("release_date")
         private String releaseDate;
         @JsonProperty("first_air_date")
         private String firstAirDate;
         @JsonProperty("vote_average")
         private Double voteAverage;
+        @JsonProperty("vote_count")
+        private Long voteCount;
+        private Double popularity;
+        @JsonProperty("genre_ids")
+        private List<Long> genreIds;
+        private String overview;
         @JsonProperty("media_type")
         private String mediaType;
 
@@ -109,12 +117,22 @@ public class TmdbPersonResponse {
         public void setCharacter(String character) { this.character = character; }
         public String getPosterPath() { return posterPath; }
         public void setPosterPath(String posterPath) { this.posterPath = posterPath; }
+        public String getBackdropPath() { return backdropPath; }
+        public void setBackdropPath(String backdropPath) { this.backdropPath = backdropPath; }
         public String getReleaseDate() { return releaseDate; }
         public void setReleaseDate(String releaseDate) { this.releaseDate = releaseDate; }
         public String getFirstAirDate() { return firstAirDate; }
         public void setFirstAirDate(String firstAirDate) { this.firstAirDate = firstAirDate; }
         public Double getVoteAverage() { return voteAverage; }
         public void setVoteAverage(Double voteAverage) { this.voteAverage = voteAverage; }
+        public Long getVoteCount() { return voteCount; }
+        public void setVoteCount(Long voteCount) { this.voteCount = voteCount; }
+        public Double getPopularity() { return popularity; }
+        public void setPopularity(Double popularity) { this.popularity = popularity; }
+        public List<Long> getGenreIds() { return genreIds; }
+        public void setGenreIds(List<Long> genreIds) { this.genreIds = genreIds; }
+        public String getOverview() { return overview; }
+        public void setOverview(String overview) { this.overview = overview; }
         public String getMediaType() { return mediaType; }
         public void setMediaType(String mediaType) { this.mediaType = mediaType; }
     }
@@ -127,12 +145,20 @@ public class TmdbPersonResponse {
         private String department;
         @JsonProperty("poster_path")
         private String posterPath;
+        @JsonProperty("backdrop_path")
+        private String backdropPath;
         @JsonProperty("release_date")
         private String releaseDate;
         @JsonProperty("first_air_date")
         private String firstAirDate;
         @JsonProperty("vote_average")
         private Double voteAverage;
+        @JsonProperty("vote_count")
+        private Long voteCount;
+        private Double popularity;
+        @JsonProperty("genre_ids")
+        private List<Long> genreIds;
+        private String overview;
         @JsonProperty("media_type")
         private String mediaType;
 
@@ -148,12 +174,22 @@ public class TmdbPersonResponse {
         public void setDepartment(String department) { this.department = department; }
         public String getPosterPath() { return posterPath; }
         public void setPosterPath(String posterPath) { this.posterPath = posterPath; }
+        public String getBackdropPath() { return backdropPath; }
+        public void setBackdropPath(String backdropPath) { this.backdropPath = backdropPath; }
         public String getReleaseDate() { return releaseDate; }
         public void setReleaseDate(String releaseDate) { this.releaseDate = releaseDate; }
         public String getFirstAirDate() { return firstAirDate; }
         public void setFirstAirDate(String firstAirDate) { this.firstAirDate = firstAirDate; }
         public Double getVoteAverage() { return voteAverage; }
         public void setVoteAverage(Double voteAverage) { this.voteAverage = voteAverage; }
+        public Long getVoteCount() { return voteCount; }
+        public void setVoteCount(Long voteCount) { this.voteCount = voteCount; }
+        public Double getPopularity() { return popularity; }
+        public void setPopularity(Double popularity) { this.popularity = popularity; }
+        public List<Long> getGenreIds() { return genreIds; }
+        public void setGenreIds(List<Long> genreIds) { this.genreIds = genreIds; }
+        public String getOverview() { return overview; }
+        public void setOverview(String overview) { this.overview = overview; }
         public String getMediaType() { return mediaType; }
         public void setMediaType(String mediaType) { this.mediaType = mediaType; }
     }

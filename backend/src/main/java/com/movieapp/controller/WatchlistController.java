@@ -26,17 +26,19 @@ public class WatchlistController {
     @PostMapping("/movie/{id}")
     @Operation(summary = "Add movie to watchlist")
     public ResponseEntity<ApiResponse<Map<String, Object>>> addMovieToWatchlist(
-            @CurrentUser UserPrincipal user, @PathVariable Long id) {
+            @CurrentUser UserPrincipal user, @PathVariable Long id,
+            @RequestParam String title, @RequestParam(defaultValue = "") String poster) {
         return ResponseEntity.ok(ApiResponse.success(
-                watchlistService.addToWatchlist(user.getId(), "movie", id)));
+                watchlistService.addToWatchlist(user.getId(), "movie", id, title, poster)));
     }
 
     @PostMapping("/tv/{id}")
     @Operation(summary = "Add TV series to watchlist")
     public ResponseEntity<ApiResponse<Map<String, Object>>> addTvToWatchlist(
-            @CurrentUser UserPrincipal user, @PathVariable Long id) {
+            @CurrentUser UserPrincipal user, @PathVariable Long id,
+            @RequestParam String title, @RequestParam(defaultValue = "") String poster) {
         return ResponseEntity.ok(ApiResponse.success(
-                watchlistService.addToWatchlist(user.getId(), "tv", id)));
+                watchlistService.addToWatchlist(user.getId(), "tv", id, title, poster)));
     }
 
     @DeleteMapping("/movie/{id}")

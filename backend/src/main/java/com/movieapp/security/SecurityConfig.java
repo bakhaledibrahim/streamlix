@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,7 +21,6 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true, jsr250Enabled = true)
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -45,21 +43,27 @@ public class SecurityConfig {
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and()
             .authorizeRequests()
-                .antMatchers("/api/v1/auth/**").permitAll()
-                .antMatchers("/api/v1/actuator/**").permitAll()
-                .antMatchers("/api/v1/swagger-ui/**", "/api/v1/v3/api-docs/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/movies/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/tv/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/search/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/discover/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/people/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/genres/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/providers/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/collections/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/companies/**").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/v1/home").permitAll()
-                .antMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                .antMatchers("/api/v1/mod/**").hasAnyRole("ADMIN", "MODERATOR")
+                .antMatchers("/auth/**").permitAll()
+                .antMatchers("/actuator/**").permitAll()
+                .antMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/movies/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/tv/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/search/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/discover/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/people/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/genres/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/providers/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/collections/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/companies/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/home").permitAll()
+                .antMatchers(HttpMethod.GET, "/img/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/trending/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/certifications/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/configuration/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/networks/**").permitAll()
+                .antMatchers(HttpMethod.GET, "/keywords/**").permitAll()
+                .antMatchers("/admin/**").hasRole("ADMIN")
+                .antMatchers("/mod/**").hasAnyRole("ADMIN", "MODERATOR")
                 .anyRequest().authenticated()
             .and()
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

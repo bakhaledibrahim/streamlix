@@ -125,4 +125,31 @@ public class TvController {
             @Parameter(description = "TMDb TV ID") @PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(tmdbService.getTvExternalIds(id)));
     }
+
+    @GetMapping("/{id}/content-ratings")
+    @Operation(summary = "Get TV content ratings")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getTvContentRatings(
+            @Parameter(description = "TMDb TV ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getTvContentRatings(id)));
+    }
+
+    @GetMapping("/{id}/alternative-titles")
+    @Operation(summary = "Get TV series alternative titles")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getTvAlternativeTitles(
+            @Parameter(description = "TMDb TV ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getTvAlternativeTitles(id)));
+    }
+
+    @GetMapping("/{id}/translations")
+    @Operation(summary = "Get TV series translations")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getTvTranslations(
+            @Parameter(description = "TMDb TV ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getTvTranslations(id)));
+    }
+
+    @GetMapping("/latest")
+    @Operation(summary = "Get the latest TV series added to TMDb")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getLatestTv() {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getLatestTv()));
+    }
 }

@@ -139,16 +139,13 @@ public class AuthService {
     }
 
     @Transactional
-    public void logout(String refreshToken) {
-        if (refreshToken != null && tokenProvider.validateRefreshToken(refreshToken)) {
-            Long userId = tokenProvider.getUserIdFromRefreshToken(refreshToken);
-            userRepository.findById(userId).ifPresent(user -> {
-                user.setRefreshToken(null);
-                user.setRememberMeToken(null);
-                userRepository.save(user);
-                log.info("User logged out: {}", user.getEmail());
-            });
-        }
+    public void logout(Long userId) {
+        userRepository.findById(userId).ifPresent(user -> {
+            user.setRefreshToken(null);
+            user.setRememberMeToken(null);
+            userRepository.save(user);
+            log.info("User logged out: {}", user.getEmail());
+        });
     }
 
     @Transactional

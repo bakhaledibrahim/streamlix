@@ -37,21 +37,19 @@ spring:
         order_inserts: true
         order_updates: true
         cache:
-          use_second_level_cache: true
-          region:
-            factory_class: org.hibernate.cache.jcache.JCacheRegionFactory
+          use_second_level_cache: false
 
   redis:
     host: localhost
     port: 6379
     password:
     timeout: 2000ms
-    lettuce:
+    jedis:
       pool:
         max-active: 16
         max-idle: 8
         min-idle: 4
-        max-wait: -1ms
+        max-wait: 5000ms
 
   flyway:
     enabled: true
@@ -66,21 +64,6 @@ spring:
       fail-on-unknown-properties: false
     date-format: yyyy-MM-dd'T'HH:mm:ss'Z'
     time-zone: UTC
-
-  mail:
-    host: smtp.gmail.com
-    port: 587
-    username: ${MAIL_USERNAME:}
-    password: ${MAIL_PASSWORD:}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-            required: true
-        transport:
-          protocol: smtp
 
 app:
   jwt:
@@ -125,8 +108,8 @@ management:
       base-path: /actuator
   endpoint:
     health:
-      show-details: when-authorized
-      show-components: when-authorized
+      show-details: always
+      show-components: always
     metrics:
       enabled: true
     prometheus:

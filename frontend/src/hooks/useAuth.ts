@@ -31,9 +31,15 @@ export function useAuth() {
   const registerMutation = useMutation({
     mutationFn: (data: { username: string; email: string; password: string }) =>
       authApi.register(data),
-    onSuccess: () => {
-      toast.success("Account created!");
-      router.push("/auth/login");
+    onSuccess: (res) => {
+      const { data } = res.data;
+      storeLogin(
+        { id: data.id, username: data.username, email: data.email, avatar: null, country: null, language: "en", theme: "dark", emailVerified: true, createdAt: "" },
+        data.accessToken,
+        data.refreshToken
+      );
+      toast.success("Account created! Welcome!");
+      router.push("/");
     },
     onError: (err: any) =>
       toast.error(err.response?.data?.message || "Registration failed"),

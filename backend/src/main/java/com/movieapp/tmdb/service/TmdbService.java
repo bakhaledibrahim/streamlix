@@ -105,7 +105,7 @@ public class TmdbService {
     @Cacheable(value = "movieDetails", key = "'movies:' + #movieId + ':reviews'")
     public Map<String, Object> getMovieReviews(Long movieId) {
         String response = tmdbClient.get("/movie/" + movieId + "/reviews");
-        return parsePaginatedResponse(response);
+        return parseGenericResponse(response);
     }
 
     @Cacheable(value = "movieDetails", key = "'movies:' + #movieId + ':keywords'")
@@ -216,7 +216,7 @@ public class TmdbService {
     @Cacheable(value = "tvDetails", key = "'tv:' + #tvId + ':reviews'")
     public Map<String, Object> getTvReviews(Long tvId) {
         String response = tmdbClient.get("/tv/" + tvId + "/reviews");
-        return parsePaginatedResponse(response);
+        return parseGenericResponse(response);
     }
 
     @Cacheable(value = "tvDetails", key = "'tv:' + #tvId + ':external-ids'")
@@ -306,7 +306,7 @@ public class TmdbService {
     @Cacheable(value = "trending", key = "'people:popular'")
     public Map<String, Object> getPopularPeople() {
         String response = tmdbClient.get("/person/popular");
-        return parsePaginatedResponse(response);
+        return parsePersonListResponse(response);
     }
 
     @Cacheable(value = "personDetails", key = "'people:' + #personId")
@@ -318,13 +318,13 @@ public class TmdbService {
     @Cacheable(value = "personDetails", key = "'people:' + #personId + ':movie-credits'")
     public Map<String, Object> getPersonMovieCredits(Long personId) {
         String response = tmdbClient.get("/person/" + personId + "/movie_credits");
-        return parseGenericResponse(response);
+        return parsePersonCreditsResponse(response, "movie");
     }
 
     @Cacheable(value = "personDetails", key = "'people:' + #personId + ':tv-credits'")
     public Map<String, Object> getPersonTvCredits(Long personId) {
         String response = tmdbClient.get("/person/" + personId + "/tv_credits");
-        return parseGenericResponse(response);
+        return parsePersonCreditsResponse(response, "tv");
     }
 
     @Cacheable(value = "personDetails", key = "'people:' + #personId + ':images'")
@@ -381,6 +381,217 @@ public class TmdbService {
     public Map<String, Object> getTvWatchProviders() {
         String response = tmdbClient.get("/watch/providers/tv");
         return parseGenericResponse(response);
+    }
+
+    // ========== TRENDING ALL ==========
+
+    @Cacheable(value = "trending", key = "'all:' + #timeWindow")
+    public Map<String, Object> getTrendingAll(String timeWindow) {
+        String response = tmdbClient.get("/trending/all/" + timeWindow);
+        return parsePaginatedResponse(response);
+    }
+
+    @Cacheable(value = "trending", key = "'people:' + #timeWindow")
+    public Map<String, Object> getTrendingPeople(String timeWindow) {
+        String response = tmdbClient.get("/trending/person/" + timeWindow);
+        return parsePaginatedResponse(response);
+    }
+
+    // ========== MOVIE LISTS & EXTRA ==========
+
+    @Cacheable(value = "movieDetails", key = "'movies:' + #movieId + ':lists'")
+    public Map<String, Object> getMovieLists(Long movieId) {
+        String response = tmdbClient.get("/movie/" + movieId + "/lists");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'movies:' + #movieId + ':alternative-titles'")
+    public Map<String, Object> getMovieAlternativeTitles(Long movieId) {
+        String response = tmdbClient.get("/movie/" + movieId + "/alternative_titles");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'movies:' + #movieId + ':translations'")
+    public Map<String, Object> getMovieTranslations(Long movieId) {
+        String response = tmdbClient.get("/movie/" + movieId + "/translations");
+        return parseGenericResponse(response);
+    }
+
+    public Map<String, Object> getMovieAccountStates(Long movieId) {
+        String response = tmdbClient.get("/movie/" + movieId + "/account_states");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'movies:latest'")
+    public Map<String, Object> getLatestMovie() {
+        String response = tmdbClient.get("/movie/latest");
+        return parseGenericResponse(response);
+    }
+
+    // ========== TV EXTRA ==========
+
+    @Cacheable(value = "tvDetails", key = "'tv:' + #tvId + ':content-ratings'")
+    public Map<String, Object> getTvContentRatings(Long tvId) {
+        String response = tmdbClient.get("/tv/" + tvId + "/content_ratings");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "tvDetails", key = "'tv:' + #tvId + ':alternative-titles'")
+    public Map<String, Object> getTvAlternativeTitles(Long tvId) {
+        String response = tmdbClient.get("/tv/" + tvId + "/alternative_titles");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "tvDetails", key = "'tv:' + #tvId + ':translations'")
+    public Map<String, Object> getTvTranslations(Long tvId) {
+        String response = tmdbClient.get("/tv/" + tvId + "/translations");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "tvDetails", key = "'tv:latest'")
+    public Map<String, Object> getLatestTv() {
+        String response = tmdbClient.get("/tv/latest");
+        return parseGenericResponse(response);
+    }
+
+    // ========== PEOPLE EXTRA ==========
+
+    @Cacheable(value = "personDetails", key = "'people:' + #personId + ':combined-credits'")
+    public Map<String, Object> getPersonCombinedCredits(Long personId) {
+        String response = tmdbClient.get("/person/" + personId + "/combined_credits");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "personDetails", key = "'people:' + #personId + ':tagged-images'")
+    public Map<String, Object> getPersonTaggedImages(Long personId) {
+        String response = tmdbClient.get("/person/" + personId + "/tagged_images");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "personDetails", key = "'people:latest'")
+    public Map<String, Object> getLatestPerson() {
+        String response = tmdbClient.get("/person/latest");
+        return parseGenericResponse(response);
+    }
+
+    // ========== NETWORKS ==========
+
+    @Cacheable(value = "movieDetails", key = "'networks:' + #networkId")
+    public Map<String, Object> getNetworkDetails(Long networkId) {
+        String response = tmdbClient.get("/network/" + networkId);
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'networks:' + #networkId + ':images'")
+    public Map<String, Object> getNetworkImages(Long networkId) {
+        String response = tmdbClient.get("/network/" + networkId + "/images");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'networks:' + #networkId + ':alternative-names'")
+    public Map<String, Object> getNetworkAlternativeNames(Long networkId) {
+        String response = tmdbClient.get("/network/" + networkId + "/alternative_names");
+        return parseGenericResponse(response);
+    }
+
+    // ========== KEYWORDS ==========
+
+    @Cacheable(value = "movieDetails", key = "'keywords:' + #keywordId")
+    public Map<String, Object> getKeywordDetails(Long keywordId) {
+        String response = tmdbClient.get("/keyword/" + keywordId);
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'keywords:' + #keywordId + ':movies'")
+    public Map<String, Object> getKeywordMovies(Long keywordId) {
+        String response = tmdbClient.get("/keyword/" + keywordId + "/movies");
+        return parseGenericResponse(response);
+    }
+
+    // ========== REVIEW DETAILS ==========
+
+    @Cacheable(value = "movieDetails", key = "'reviews:' + #reviewId")
+    public Map<String, Object> getReviewDetails(String reviewId) {
+        String response = tmdbClient.get("/review/" + reviewId);
+        return parseGenericResponse(response);
+    }
+
+    // ========== LISTS ==========
+
+    @Cacheable(value = "movieDetails", key = "'lists:' + #listId")
+    public Map<String, Object> getListDetails(Long listId) {
+        String response = tmdbClient.get("/list/" + listId);
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'lists:' + #listId + ':item-status'")
+    public Map<String, Object> checkListItemStatus(Long listId, Long movieId) {
+        String response = tmdbClient.get("/list/" + listId + "/item_status",
+                Map.of("movie_id", String.valueOf(movieId)));
+        return parseGenericResponse(response);
+    }
+
+    // ========== CONFIGURATION ==========
+
+    @Cacheable(value = "movieDetails", key = "'configuration'")
+    public Map<String, Object> getConfiguration() {
+        String response = tmdbClient.get("/configuration");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'configuration:countries'")
+    public Map<String, Object> getConfigurationCountries() {
+        String response = tmdbClient.get("/configuration/countries");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'configuration:languages'")
+    public Map<String, Object> getConfigurationLanguages() {
+        String response = tmdbClient.get("/configuration/languages");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'configuration:jobs'")
+    public Map<String, Object> getConfigurationJobs() {
+        String response = tmdbClient.get("/configuration/jobs");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'configuration:timezones'")
+    public Map<String, Object> getConfigurationTimezones() {
+        String response = tmdbClient.get("/configuration/timezones");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'configuration:primary-translations'")
+    public Map<String, Object> getConfigurationPrimaryTranslations() {
+        String response = tmdbClient.get("/configuration/primary_translations");
+        return parseGenericResponse(response);
+    }
+
+    // ========== CERTIFICATIONS ==========
+
+    @Cacheable(value = "movieDetails", key = "'certifications:movie'")
+    public Map<String, Object> getMovieCertifications() {
+        String response = tmdbClient.get("/certification/movie/list");
+        return parseGenericResponse(response);
+    }
+
+    @Cacheable(value = "movieDetails", key = "'certifications:tv'")
+    public Map<String, Object> getTvCertifications() {
+        String response = tmdbClient.get("/certification/tv/list");
+        return parseGenericResponse(response);
+    }
+
+    // ========== GENRE DETAILS ==========
+
+    @Cacheable(value = "genres", key = "'genres:' + #genreId + ':movies'")
+    public Map<String, Object> getGenreMovies(Long genreId, int page) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("with_genres", String.valueOf(genreId));
+        params.put("page", String.valueOf(page));
+        String response = tmdbClient.get("/discover/movie", params);
+        return parsePaginatedResponse(response);
     }
 
     // ========== HOME SCREEN ==========
@@ -445,6 +656,16 @@ public class TmdbService {
     private Map<String, Object> parsePersonResponse(String json) {
         TmdbPersonResponse response = parseResponse(json, TmdbPersonResponse.class);
         return tmdbMapper.mapPersonResponse(response);
+    }
+
+    private Map<String, Object> parsePersonListResponse(String json) {
+        TmdbPersonListResponse response = parseResponse(json, TmdbPersonListResponse.class);
+        return tmdbMapper.mapPersonListResponse(response);
+    }
+
+    private Map<String, Object> parsePersonCreditsResponse(String json, String defaultMediaType) {
+        TmdbPersonCreditsResponse response = parseResponse(json, TmdbPersonCreditsResponse.class);
+        return tmdbMapper.mapPersonCreditsResponse(response, defaultMediaType);
     }
 
     private Map<String, Object> parseGenericResponse(String json) {

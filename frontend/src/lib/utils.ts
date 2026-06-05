@@ -9,7 +9,7 @@ export function formatRating(rating: number): string {
   return (Math.round(rating * 10) / 10).toFixed(1);
 }
 
-export function formatDate(date: string): string {
+export function formatDate(date: string | Date): string {
   if (!date) return "Unknown";
   const d = new Date(date);
   return d.toLocaleDateString("en-US", {
@@ -37,7 +37,8 @@ export function formatCurrency(amount: number): string {
 
 export function getImageUrl(path: string | null, size: string = "w500"): string {
   if (!path) return "/images/placeholder.jpg";
-  return `https://image.tmdb.org/t/p/${size}${path}`;
+  const fileName = path.startsWith("/") ? path.slice(1) : path;
+  return `http://localhost:8080/api/v1/img/${size}/${fileName}`;
 }
 
 export function getBackdropUrl(path: string | null): string {
@@ -49,14 +50,14 @@ export function getOriginalUrl(path: string | null): string {
 }
 
 export function getProfileUrl(path: string | null): string {
-  return getImageUrl(path, "w185");
+  return getImageUrl(path, "w500");
 }
 
 export function getLogoUrl(path: string | null): string {
   return getImageUrl(path, "w300");
 }
 
-export function getYear(date: string): string {
+export function getYear(date?: string | null): string {
   if (!date) return "";
   return date.split("-")[0];
 }
@@ -75,4 +76,59 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
     clearTimeout(timer);
     timer = setTimeout(() => fn(...args), delay);
   };
+}
+
+export function formatVotes(count: number): string {
+  if (count >= 1_000_000_000) return `${(count / 1_000_000_000).toFixed(1)}B`;
+  if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1)}M`;
+  if (count >= 1_000) return `${(count / 1_000).toFixed(1)}K`;
+  return count.toString();
+}
+
+export function getRatingColor(rating: number): string {
+  if (rating >= 8) return "text-success";
+  if (rating >= 6) return "text-warning";
+  if (rating >= 4) return "text-orange-400";
+  return "text-error";
+}
+
+export function getReadableTime(seconds: number): string {
+  if (!seconds || seconds <= 0) return "0m";
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
+export function getRelativeTime(date: string): string {
+  if (!date) return "";
+  const now = new Date();
+  const past = new Date(date);
+  const diffMs = now.getTime() - past.getTime();
+  const diffSecs = Math.floor(diffMs / 1000);
+  const diffMins = Math.floor(diffSecs / 60);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+  const diffWeeks = Math.floor(diffDays / 7);
+  const diffMonths = Math.floor(diffDays / 30);
+  const diffYears = Math.floor(diffDays / 365);
+
+  if (diffSecs < 60) return "just now";
+  if (diffMins < 60) return `${diffMins} minute${diffMins !== 1 ? "s" : ""} ago`;
+  if (diffHours < 24) return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
+  if (diffDays < 7) return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
+  if (diffWeeks < 5) return `${diffWeeks} week${diffWeeks !== 1 ? "s" : ""} ago`;
+  if (diffMonths < 12) return `${diffMonths} month${diffMonths !== 1 ? "s" : ""} ago`;
+  return `${diffYears} year${diffYears !== 1 ? "s" : ""} ago`;
+}
+
+export function getInitials(name: string): string {
+  if (!name) return "";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
+export function generateId(): string {
+  return `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 }

@@ -26,7 +26,7 @@ public class FavoriteService {
     }
 
     @Transactional
-    public Map<String, Object> addFavorite(Long userId, String mediaType, Long mediaId) {
+    public Map<String, Object> addFavorite(Long userId, String mediaType, Long mediaId, String mediaTitle, String mediaPoster) {
         User user = findUser(userId);
 
         if (favoriteRepository.existsByUserIdAndMediaTypeAndMediaId(userId, mediaType, mediaId)) {
@@ -37,6 +37,8 @@ public class FavoriteService {
         favorite.setUser(user);
         favorite.setMediaType(mediaType);
         favorite.setMediaId(mediaId);
+        favorite.setMediaTitle(mediaTitle);
+        favorite.setMediaPoster(mediaPoster);
         favorite = favoriteRepository.save(favorite);
 
         return toMap(favorite);

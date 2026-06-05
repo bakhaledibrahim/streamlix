@@ -37,7 +37,9 @@ public class RedisConfig {
         if (redisProperties.getPassword() != null && !redisProperties.getPassword().isEmpty()) {
             config.setPassword(redisProperties.getPassword());
         }
-        return new JedisConnectionFactory(config);
+        JedisConnectionFactory factory = new JedisConnectionFactory(config);
+        factory.setTimeout(2000);
+        return factory;
     }
 
     @Bean

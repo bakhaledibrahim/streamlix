@@ -129,4 +129,31 @@ public class MovieController {
             @Parameter(description = "TMDb movie ID") @PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(tmdbService.getMovieExternalIds(id)));
     }
+
+    @GetMapping("/{id}/lists")
+    @Operation(summary = "Get lists that include this movie")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getMovieLists(
+            @Parameter(description = "TMDb movie ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getMovieLists(id)));
+    }
+
+    @GetMapping("/{id}/alternative-titles")
+    @Operation(summary = "Get alternative titles for this movie")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getMovieAlternativeTitles(
+            @Parameter(description = "TMDb movie ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getMovieAlternativeTitles(id)));
+    }
+
+    @GetMapping("/{id}/translations")
+    @Operation(summary = "Get translations for this movie")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getMovieTranslations(
+            @Parameter(description = "TMDb movie ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getMovieTranslations(id)));
+    }
+
+    @GetMapping("/latest")
+    @Operation(summary = "Get the latest movie added to TMDb")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getLatestMovie() {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getLatestMovie()));
+    }
 }

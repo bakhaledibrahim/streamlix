@@ -5,8 +5,15 @@ import axios, {
 } from "axios";
 import { useAuthStore } from "@/store/authStore";
 
+const configuredURL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+const baseURL =
+  typeof window === "undefined"
+    ? configuredURL.replace("localhost:8080", "backend:8080")
+    : configuredURL;
+
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1",
+  baseURL,
   headers: { "Content-Type": "application/json" },
   timeout: 15000,
 });

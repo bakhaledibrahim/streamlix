@@ -5,9 +5,8 @@ import com.movieapp.tmdb.service.TmdbService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.Parameter;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -32,5 +31,13 @@ public class GenreController {
     @Operation(summary = "Get TV series genres")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getTvGenres() {
         return ResponseEntity.ok(ApiResponse.success(tmdbService.getTvGenres()));
+    }
+
+    @GetMapping("/{id}/movies")
+    @Operation(summary = "Get movies by genre")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getGenreMovies(
+            @Parameter(description = "Genre ID") @PathVariable Long id,
+            @RequestParam(defaultValue = "1") int page) {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getGenreMovies(id, page)));
     }
 }

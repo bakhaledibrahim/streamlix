@@ -4,22 +4,25 @@ import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryConfig;
-import io.github.resilience4j.timelimiter.TimeLimiterConfig;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.web.client.RestTemplateCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
+import javax.net.ssl.*;
+import java.security.cert.X509Certificate;
 import java.time.Duration;
 
 @Configuration
 public class TmdbRestTemplateConfig {
 
-    @Value("${app.tmdb.connect-timeout:5000}")
+    @Value("${app.tmdb.connect-timeout:10000}")
     private int connectTimeout;
 
-    @Value("${app.tmdb.read-timeout:10000}")
+    @Value("${app.tmdb.read-timeout:30000}")
     private int readTimeout;
 
     @Value("${app.tmdb.max-retries:3}")

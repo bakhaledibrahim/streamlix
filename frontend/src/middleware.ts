@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const protectedRoutes = ["/watchlist", "/favorites", "/history", "/recommendations", "/settings"];
+const protectedRoutes = [
+  "/watchlist", "/favorites", "/history", "/recommendations", "/settings",
+  "/profile", "/continue-watching", "/notifications", "/subscription",
+  "/admin", "/reviews", "/lists", "/multi-profiles"
+];
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get("movie-auth")?.value;
@@ -16,5 +20,9 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/watchlist", "/favorites", "/history", "/recommendations", "/settings"],
+  matcher: [
+    "/watchlist", "/favorites", "/history", "/recommendations", "/settings",
+    "/profile", "/continue-watching", "/notifications", "/subscription",
+    "/admin", "/reviews", "/lists", "/multi-profiles"
+  ],
 };

@@ -1,23 +1,18 @@
-FROM node:20-alpine AS build
-WORKDIR /app
-COPY package.json ./
-RUN npm install
-COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
-
 FROM node:20-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/forcepoint-ca.crt
+
+COPY certs/forcepoint-ca.crt /usr/local/share/ca-certificates/forcepoint-ca.crt
+RUN cat /usr/local/share/ca-certificates/forcepoint-ca.crt >> /etc/ssl/certs/ca-certificates.crt
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-COPY --from=build /app/public ./public
-COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=build /app/node_modules ./node_modules
+COPY public ./public
+COPY .next/standalone ./
+COPY .next/static ./.next/static
 
 USER nextjs
 EXPOSE 3000

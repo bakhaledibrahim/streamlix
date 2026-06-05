@@ -2,6 +2,7 @@ package com.movieapp.controller;
 
 import com.movieapp.common.ApiResponse;
 import com.movieapp.dto.auth.*;
+import com.movieapp.security.CurrentUser;
 import com.movieapp.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -45,9 +46,8 @@ public class AuthController {
 
     @PostMapping("/logout")
     @Operation(summary = "Logout and invalidate refresh token")
-    public ResponseEntity<ApiResponse<Void>> logout(@RequestHeader("Authorization") String authHeader) {
-        String refreshToken = extractToken(authHeader);
-        authService.logout(refreshToken);
+    public ResponseEntity<ApiResponse<Void>> logout(@CurrentUser com.movieapp.security.UserPrincipal user) {
+        authService.logout(user.getId());
         return ResponseEntity.ok(ApiResponse.success("Logout successful", null));
     }
 
@@ -72,10 +72,5 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success("Email verified successfully", null));
     }
 
-    private String extractToken(String authHeader) {
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            return authHeader.substring(7);
-        }
-        return null;
-    }
+
 }

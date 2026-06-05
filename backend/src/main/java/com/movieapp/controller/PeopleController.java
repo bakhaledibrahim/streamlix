@@ -61,4 +61,24 @@ public class PeopleController {
             @Parameter(description = "TMDb person ID") @PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(tmdbService.getPersonExternalIds(id)));
     }
+
+    @GetMapping("/{id}/combined-credits")
+    @Operation(summary = "Get combined movie and TV credits for a person")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getPersonCombinedCredits(
+            @Parameter(description = "TMDb person ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getPersonCombinedCredits(id)));
+    }
+
+    @GetMapping("/{id}/tagged-images")
+    @Operation(summary = "Get tagged images for a person")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getPersonTaggedImages(
+            @Parameter(description = "TMDb person ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getPersonTaggedImages(id)));
+    }
+
+    @GetMapping("/latest")
+    @Operation(summary = "Get the latest person added to TMDb")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getLatestPerson() {
+        return ResponseEntity.ok(ApiResponse.success(tmdbService.getLatestPerson()));
+    }
 }

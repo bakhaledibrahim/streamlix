@@ -26,7 +26,7 @@ public class WatchlistService {
     }
 
     @Transactional
-    public Map<String, Object> addToWatchlist(Long userId, String mediaType, Long mediaId) {
+    public Map<String, Object> addToWatchlist(Long userId, String mediaType, Long mediaId, String mediaTitle, String mediaPoster) {
         User user = findUser(userId);
 
         if (watchlistRepository.existsByUserIdAndMediaTypeAndMediaId(userId, mediaType, mediaId)) {
@@ -37,6 +37,8 @@ public class WatchlistService {
         item.setUser(user);
         item.setMediaType(mediaType);
         item.setMediaId(mediaId);
+        item.setMediaTitle(mediaTitle);
+        item.setMediaPoster(mediaPoster);
         item = watchlistRepository.save(item);
 
         return toMap(item);

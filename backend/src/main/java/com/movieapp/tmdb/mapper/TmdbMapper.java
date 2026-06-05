@@ -171,10 +171,13 @@ public class TmdbMapper {
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", movie.getId());
         item.put("title", movie.getTitle());
+        item.put("name", movie.getName());
         item.put("overview", movie.getOverview());
-        item.put("posterPath", movie.getPosterPath());
+        String poster = movie.getPosterPath() != null ? movie.getPosterPath() : movie.getProfilePath();
+        item.put("posterPath", poster);
         item.put("backdropPath", movie.getBackdropPath());
         item.put("releaseDate", movie.getReleaseDate());
+        item.put("firstAirDate", movie.getFirstAirDate());
         item.put("voteAverage", movie.getVoteAverage());
         item.put("voteCount", movie.getVoteCount());
         item.put("popularity", movie.getPopularity());
@@ -284,6 +287,84 @@ public class TmdbMapper {
                     k -> new ArrayList<>()).add(item);
             });
             result.put("crew", crewByDepartment);
+        }
+
+        return result;
+    }
+
+    public Map<String, Object> mapPersonListResponse(TmdbPersonListResponse response) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("page", response.getPage());
+        result.put("totalPages", response.getTotalPages());
+        result.put("totalResults", response.getTotalResults());
+
+        if (response.getResults() != null) {
+            result.put("results", response.getResults().stream().map(p -> {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("id", p.getId());
+                item.put("name", p.getName());
+                item.put("profilePath", p.getProfilePath());
+                item.put("adult", p.getAdult());
+                item.put("popularity", p.getPopularity());
+                item.put("knownForDepartment", p.getKnownForDepartment());
+                return item;
+            }).collect(Collectors.toList()));
+        }
+
+        return result;
+    }
+
+    public Map<String, Object> mapPersonCreditsResponse(TmdbPersonCreditsResponse credits) {
+        return mapPersonCreditsResponse(credits, "movie");
+    }
+
+    public Map<String, Object> mapPersonCreditsResponse(TmdbPersonCreditsResponse credits, String defaultMediaType) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("id", credits.getId());
+
+        final String mediaType = defaultMediaType;
+
+        if (credits.getCast() != null) {
+            result.put("cast", credits.getCast().stream().map(c -> {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("id", c.getId());
+                item.put("title", c.getTitle());
+                item.put("name", c.getName());
+                item.put("character", c.getCharacter());
+                item.put("posterPath", c.getPosterPath());
+                item.put("backdropPath", c.getBackdropPath());
+                item.put("releaseDate", c.getReleaseDate());
+                item.put("firstAirDate", c.getFirstAirDate());
+                item.put("voteAverage", c.getVoteAverage());
+                item.put("voteCount", c.getVoteCount());
+                item.put("popularity", c.getPopularity());
+                item.put("genreIds", c.getGenreIds());
+                item.put("overview", c.getOverview());
+                item.put("mediaType", c.getMediaType() != null ? c.getMediaType() : mediaType);
+                return item;
+            }).collect(Collectors.toList()));
+        }
+
+        if (credits.getCrew() != null) {
+            result.put("crew", credits.getCrew().stream().map(c -> {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("id", c.getId());
+                item.put("title", c.getTitle());
+                item.put("name", c.getName());
+                item.put("job", c.getJob());
+                item.put("department", c.getDepartment());
+                item.put("posterPath", c.getPosterPath());
+                item.put("backdropPath", c.getBackdropPath());
+                item.put("releaseDate", c.getReleaseDate());
+                item.put("firstAirDate", c.getFirstAirDate());
+                item.put("voteAverage", c.getVoteAverage());
+                item.put("voteCount", c.getVoteCount());
+                item.put("popularity", c.getPopularity());
+                item.put("genreIds", c.getGenreIds());
+                item.put("overview", c.getOverview());
+                item.put("mediaType", c.getMediaType() != null ? c.getMediaType() : mediaType);
+                return item;
+            }).collect(Collectors.toList()));
         }
 
         return result;

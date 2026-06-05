@@ -101,6 +101,18 @@ export const moviesApi = {
 
   getExternalIds: (id: number) =>
     api.get(`/movies/${id}/external-ids`),
+
+  getLists: (id: number) =>
+    api.get(`/movies/${id}/lists`),
+
+  getAlternativeTitles: (id: number) =>
+    api.get(`/movies/${id}/alternative-titles`),
+
+  getTranslations: (id: number) =>
+    api.get(`/movies/${id}/translations`),
+
+  getLatest: () =>
+    api.get("/movies/latest"),
 };
 
 // TV
@@ -149,6 +161,18 @@ export const tvApi = {
 
   getExternalIds: (id: number) =>
     api.get(`/tv/${id}/external-ids`),
+
+  getContentRatings: (id: number) =>
+    api.get(`/tv/${id}/content-ratings`),
+
+  getAlternativeTitles: (id: number) =>
+    api.get(`/tv/${id}/alternative-titles`),
+
+  getTranslations: (id: number) =>
+    api.get(`/tv/${id}/translations`),
+
+  getLatest: () =>
+    api.get("/tv/latest"),
 };
 
 // Search
@@ -205,12 +229,23 @@ export const peopleApi = {
 
   getExternalIds: (id: number) =>
     api.get(`/people/${id}/external-ids`),
+
+  getCombinedCredits: (id: number) =>
+    api.get(`/people/${id}/combined-credits`),
+
+  getTaggedImages: (id: number) =>
+    api.get(`/people/${id}/tagged-images`),
+
+  getLatest: () =>
+    api.get("/people/latest"),
 };
 
 // Genres
 export const genresApi = {
   movies: () => api.get("/genres/movies"),
   tv: () => api.get("/genres/tv"),
+  genreMovies: (id: number, page = 1) =>
+    api.get(`/genres/${id}/movies`, { params: { page } }),
 };
 
 // Providers
@@ -231,11 +266,11 @@ export const companiesApi = {
 
 // Favorites
 export const favoritesApi = {
-  addMovie: (id: number) =>
-    api.post(`/favorites/movie/${id}`),
+  addMovie: (id: number, title: string, poster?: string) =>
+    api.post(`/favorites/movie/${id}`, null, { params: { title, poster } }),
 
-  addTv: (id: number) =>
-    api.post(`/favorites/tv/${id}`),
+  addTv: (id: number, title: string, poster?: string) =>
+    api.post(`/favorites/tv/${id}`, null, { params: { title, poster } }),
 
   removeMovie: (id: number) =>
     api.delete(`/favorites/movie/${id}`),
@@ -249,11 +284,11 @@ export const favoritesApi = {
 
 // Watchlist
 export const watchlistApi = {
-  addMovie: (id: number) =>
-    api.post(`/watchlist/movie/${id}`),
+  addMovie: (id: number, title: string, poster?: string) =>
+    api.post(`/watchlist/movie/${id}`, null, { params: { title, poster } }),
 
-  addTv: (id: number) =>
-    api.post(`/watchlist/tv/${id}`),
+  addTv: (id: number, title: string, poster?: string) =>
+    api.post(`/watchlist/tv/${id}`, null, { params: { title, poster } }),
 
   removeMovie: (id: number) =>
     api.delete(`/watchlist/movie/${id}`),
@@ -305,4 +340,41 @@ export const reviewsApi = {
 export const recommendationsApi = {
   getAll: () =>
     api.get("/recommendations"),
+};
+
+// Trending All & People
+export const trendingApi = {
+  all: (timeWindow: "day" | "week" = "week") =>
+    api.get(`/trending/all/${timeWindow}`),
+  people: (timeWindow: "day" | "week" = "week") =>
+    api.get(`/trending/people/${timeWindow}`),
+};
+
+// Networks
+export const networksApi = {
+  getDetails: (id: number) => api.get(`/networks/${id}`),
+  getImages: (id: number) => api.get(`/networks/${id}/images`),
+  getAlternativeNames: (id: number) => api.get(`/networks/${id}/alternative-names`),
+};
+
+// Keywords
+export const keywordsApi = {
+  getDetails: (id: number) => api.get(`/keywords/${id}`),
+  getMovies: (id: number) => api.get(`/keywords/${id}/movies`),
+};
+
+// Configuration
+export const configApi = {
+  getConfiguration: () => api.get("/configuration"),
+  getCountries: () => api.get("/configuration/countries"),
+  getLanguages: () => api.get("/configuration/languages"),
+  getJobs: () => api.get("/configuration/jobs"),
+  getTimezones: () => api.get("/configuration/timezones"),
+  getPrimaryTranslations: () => api.get("/configuration/primary-translations"),
+};
+
+// Certifications
+export const certificationsApi = {
+  movie: () => api.get("/certifications/movie"),
+  tv: () => api.get("/certifications/tv"),
 };

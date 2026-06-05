@@ -8,6 +8,8 @@ public class TmdbMovieResponse {
 
     private Long id;
     private String title;
+    @JsonProperty("name")
+    private String name;
     @JsonProperty("original_title")
     private String originalTitle;
     private String overview;
@@ -17,6 +19,8 @@ public class TmdbMovieResponse {
     private String backdropPath;
     @JsonProperty("release_date")
     private String releaseDate;
+    @JsonProperty("first_air_date")
+    private String firstAirDate;
     @JsonProperty("vote_average")
     private Double voteAverage;
     @JsonProperty("vote_count")
@@ -39,6 +43,8 @@ public class TmdbMovieResponse {
     private String imdbId;
     private Boolean adult;
     private Boolean video;
+    @JsonProperty("profile_path")
+    private String profilePath;
     @JsonProperty("media_type")
     private String mediaType;
 
@@ -73,6 +79,8 @@ public class TmdbMovieResponse {
     public void setId(Long id) { this.id = id; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
     public String getOriginalTitle() { return originalTitle; }
     public void setOriginalTitle(String originalTitle) { this.originalTitle = originalTitle; }
     public String getOverview() { return overview; }
@@ -83,6 +91,8 @@ public class TmdbMovieResponse {
     public void setBackdropPath(String backdropPath) { this.backdropPath = backdropPath; }
     public String getReleaseDate() { return releaseDate; }
     public void setReleaseDate(String releaseDate) { this.releaseDate = releaseDate; }
+    public String getFirstAirDate() { return firstAirDate; }
+    public void setFirstAirDate(String firstAirDate) { this.firstAirDate = firstAirDate; }
     public Double getVoteAverage() { return voteAverage; }
     public void setVoteAverage(Double voteAverage) { this.voteAverage = voteAverage; }
     public Long getVoteCount() { return voteCount; }
@@ -113,6 +123,8 @@ public class TmdbMovieResponse {
     public void setVideo(Boolean video) { this.video = video; }
     public String getMediaType() { return mediaType; }
     public void setMediaType(String mediaType) { this.mediaType = mediaType; }
+    public String getProfilePath() { return profilePath; }
+    public void setProfilePath(String profilePath) { this.profilePath = profilePath; }
     public List<TmdbGenre> getGenres() { return genres; }
     public void setGenres(List<TmdbGenre> genres) { this.genres = genres; }
     public List<TmdbProductionCompany> getProductionCompanies() { return productionCompanies; }
