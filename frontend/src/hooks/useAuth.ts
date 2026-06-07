@@ -6,6 +6,31 @@ import { authApi, userApi } from "@/services/endpoints";
 import { useAuthStore } from "@/store/authStore";
 import toast from "react-hot-toast";
 
+function getDeviceInfo() {
+  if (typeof window === "undefined") return {};
+  return {
+    deviceType: /Mobi|Android/i.test(navigator.userAgent) ? "mobile" : "desktop",
+    os: (() => {
+      const ua = navigator.userAgent;
+      if (ua.includes("Windows")) return "Windows";
+      if (ua.includes("Mac OS")) return "macOS";
+      if (ua.includes("Linux")) return "Linux";
+      if (ua.includes("Android")) return "Android";
+      if (ua.includes("iOS") || ua.includes("iPhone") || ua.includes("iPad")) return "iOS";
+      return "Unknown";
+    })(),
+    browser: (() => {
+      const ua = navigator.userAgent;
+      if (ua.includes("Chrome") && !ua.includes("Edg")) return "Chrome";
+      if (ua.includes("Firefox")) return "Firefox";
+      if (ua.includes("Safari") && !ua.includes("Chrome")) return "Safari";
+      if (ua.includes("Edg")) return "Edge";
+      return "Unknown";
+    })(),
+    screenResolution: `${window.screen.width}x${window.screen.height}`,
+  };
+}
+
 export function useAuth() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -14,7 +39,7 @@ export function useAuth() {
 
   const loginMutation = useMutation({
     mutationFn: (data: { usernameOrEmail: string; password: string; rememberMe?: boolean }) =>
-      authApi.login(data),
+      authApi.login({ ...data, ...getDeviceInfo() }),
     onSuccess: (res) => {
       const { data } = res.data;
       storeLogin(
@@ -30,7 +55,7 @@ export function useAuth() {
 
   const registerMutation = useMutation({
     mutationFn: (data: { username: string; email: string; password: string }) =>
-      authApi.register(data),
+      authApi.register({ ...data, ...getDeviceInfo() }),
     onSuccess: (res) => {
       const { data } = res.data;
       storeLogin(

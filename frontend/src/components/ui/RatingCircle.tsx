@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
+import { useId } from "react";
 
 const ratingSizeVariants = cva("relative inline-flex items-center justify-center", {
   variants: {
@@ -32,6 +33,7 @@ export function RatingCircle({
   showLabel = true,
   pulseOnHigh = true,
 }: RatingCircleProps) {
+  const uid = useId();
   const sizeMap = { sm: 36, md: 48, lg: 64, xl: 80 };
   const strokeMap = { sm: 3, md: 4, lg: 5, xl: 6 };
   const fontSizeMap = { sm: "text-[9px]", md: "text-xs", lg: "text-sm", xl: "text-base" };
@@ -43,31 +45,35 @@ export function RatingCircle({
   const percentage = Math.min(rating / 10, 1);
   const offset = circumference - percentage * circumference;
 
+  const highId = `gh-${uid}`;
+  const midId = `gm-${uid}`;
+  const lowId = `gl-${uid}`;
+
   const getColor = () => {
-    if (rating >= 8) return "url(#gradientHigh)";
-    if (rating >= 6) return "url(#gradientMid)";
-    if (rating >= 4) return "url(#gradientLow)";
+    if (rating >= 8) return `url(#${highId})`;
+    if (rating >= 6) return `url(#${midId})`;
+    if (rating >= 4) return `url(#${lowId})`;
     return "#EF4444";
   };
 
   const getGradientDefs = () => {
     if (rating >= 8)
       return (
-        <linearGradient id="gradientHigh" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={highId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#00D4AA" />
           <stop offset="100%" stopColor="#00F0FF" />
         </linearGradient>
       );
     if (rating >= 6)
       return (
-        <linearGradient id="gradientMid" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={midId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#F59E0B" />
           <stop offset="100%" stopColor="#FFD93D" />
         </linearGradient>
       );
     if (rating >= 4)
       return (
-        <linearGradient id="gradientLow" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={lowId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#EF4444" />
           <stop offset="100%" stopColor="#F97316" />
         </linearGradient>

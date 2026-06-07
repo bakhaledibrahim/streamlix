@@ -198,7 +198,15 @@ export interface UserProfile {
   theme: string;
   emailVerified: boolean;
   createdAt: string;
+  bio?: string | null;
   roles?: string[];
+}
+
+export interface Studio {
+  id: number;
+  name: string;
+  logoPath: string | null;
+  originCountry: string;
 }
 
 export interface HomeData {
@@ -210,6 +218,7 @@ export interface HomeData {
   topRatedTv: MediaItem[];
   upcomingMovies: MediaItem[];
   nowPlayingMovies: MediaItem[];
+  featuredStudios: Studio[];
 }
 
 export interface WatchlistItem {

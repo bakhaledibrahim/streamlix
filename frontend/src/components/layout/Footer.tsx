@@ -80,9 +80,8 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-white/60 mb-5">Community</h4>
+            <h4 className="text-sm font-semibold text-white/60 mb-5">More</h4>
             <div className="space-y-3">
-              <Link href="/community" className="block text-sm text-white/40 hover:text-white transition-colors">Discussions</Link>
               <Link href="/reviews" className="block text-sm text-white/40 hover:text-white transition-colors">Reviews</Link>
               <Link href="/lists" className="block text-sm text-white/40 hover:text-white transition-colors">Lists</Link>
               <Link href="/news" className="block text-sm text-white/40 hover:text-white transition-colors">News</Link>

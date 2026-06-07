@@ -35,19 +35,24 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider tokenProvider;
+    private final EmailService emailService;
+    private final ClientDeviceService clientDeviceService;
 
     public AuthService(UserRepository userRepository, RoleRepository roleRepository,
                        PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,
-                       JwtTokenProvider tokenProvider) {
+                       JwtTokenProvider tokenProvider, EmailService emailService,
+                       ClientDeviceService clientDeviceService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.tokenProvider = tokenProvider;
+        this.emailService = emailService;
+        this.clientDeviceService = clientDeviceService;
     }
 
     @Transactional
-    public AuthResponse register(RegisterRequest request) {
+    public AuthResponse register(RegisterRequest request, String userAgent, String ipAddress) {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new DuplicateResourceException("Username already taken");
         }
@@ -70,6 +75,11 @@ public class AuthService {
 
         user = userRepository.save(user);
 
+        clientDeviceService.recordLogin(user,
+                request.getDeviceName(), request.getDeviceType(),
+                request.getOs(), request.getBrowser(),
+                userAgent, ipAddress, request.getScreenResolution());
+
         String accessToken = tokenProvider.generateAccessToken(user.getId());
         String refreshToken = tokenProvider.generateRefreshToken(user.getId(), false);
 
@@ -81,7 +91,7 @@ public class AuthService {
         return buildAuthResponse(user, accessToken, refreshToken);
     }
 
-    public AuthResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request, String userAgent, String ipAddress) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
@@ -94,6 +104,11 @@ public class AuthService {
 
             user.setFailedAttempts(0);
             user.setLastLogin(LocalDateTime.now());
+
+            clientDeviceService.recordLogin(user,
+                    request.getDeviceName(), request.getDeviceType(),
+                    request.getOs(), request.getBrowser(),
+                    userAgent, ipAddress, request.getScreenResolution());
 
             String accessToken = tokenProvider.generateAccessToken(user.getId());
             String refreshToken = tokenProvider.generateRefreshToken(user.getId(), request.isRememberMe());
@@ -157,7 +172,8 @@ public class AuthService {
             user.setResetToken(resetToken);
             user.setResetTokenExpiry(LocalDateTime.now().plusHours(24));
             userRepository.save(user);
-            log.info("Password reset token generated for: {}", request.getEmail());
+            emailService.sendPasswordResetEmail(user.getEmail(), resetToken);
+            log.info("Password reset email sent to: {}", request.getEmail());
         }
     }
 

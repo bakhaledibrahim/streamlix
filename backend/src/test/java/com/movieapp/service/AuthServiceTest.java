@@ -32,13 +32,15 @@ class AuthServiceTest {
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private AuthenticationManager authenticationManager;
     @Mock private JwtTokenProvider tokenProvider;
+    @Mock private EmailService emailService;
+    @Mock private ClientDeviceService clientDeviceService;
 
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
         authService = new AuthService(userRepository, roleRepository, passwordEncoder,
-                authenticationManager, tokenProvider);
+                authenticationManager, tokenProvider, emailService, clientDeviceService);
     }
 
     @Test
@@ -57,7 +59,7 @@ class AuthServiceTest {
         when(tokenProvider.generateAccessToken(any())).thenReturn("access-token");
         when(tokenProvider.generateRefreshToken(any(), any())).thenReturn("refresh-token");
 
-        assertNotNull(authService.register(request));
+        assertNotNull(authService.register(request, "test-agent", "127.0.0.1"));
     }
 
     @Test
@@ -69,6 +71,7 @@ class AuthServiceTest {
 
         when(userRepository.existsByUsername(anyString())).thenReturn(true);
 
-        assertThrows(DuplicateResourceException.class, () -> authService.register(request));
+        assertThrows(DuplicateResourceException.class,
+                () -> authService.register(request, "test-agent", "127.0.0.1"));
     }
 }

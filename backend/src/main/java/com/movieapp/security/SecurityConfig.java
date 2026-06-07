@@ -1,5 +1,6 @@
 package com.movieapp.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -25,11 +26,20 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JwtAuthenticationEntryPoint unauthorizedHandler;
+    private final OAuth2UserService oAuth2UserService;
+    private final OAuth2SuccessHandler oAuth2SuccessHandler;
+
+    @Value("${app.oauth2.enabled:false}")
+    private boolean oauth2Enabled;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
-                          JwtAuthenticationEntryPoint unauthorizedHandler) {
+                          JwtAuthenticationEntryPoint unauthorizedHandler,
+                          OAuth2UserService oAuth2UserService,
+                          OAuth2SuccessHandler oAuth2SuccessHandler) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.unauthorizedHandler = unauthorizedHandler;
+        this.oAuth2UserService = oAuth2UserService;
+        this.oAuth2SuccessHandler = oAuth2SuccessHandler;
     }
 
     @Bean
@@ -43,7 +53,10 @@ public class SecurityConfig {
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and()
             .authorizeRequests()
-                .antMatchers("/auth/**").permitAll()
+                .antMatchers("/auth/login", "/auth/register", "/auth/refresh",
+                        "/auth/forgot-password", "/auth/reset-password",
+                        "/auth/verify-email").permitAll()
+                .antMatchers("/oauth2/**", "/auth/oauth2/**").permitAll()
                 .antMatchers("/actuator/**").permitAll()
                 .antMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .antMatchers(HttpMethod.GET, "/movies/**").permitAll()
@@ -64,8 +77,17 @@ public class SecurityConfig {
                 .antMatchers(HttpMethod.GET, "/keywords/**").permitAll()
                 .antMatchers("/admin/**").hasRole("ADMIN")
                 .antMatchers("/mod/**").hasAnyRole("ADMIN", "MODERATOR")
-                .anyRequest().authenticated()
-            .and()
+                .anyRequest().authenticated();
+
+        if (oauth2Enabled) {
+            http.oauth2Login()
+                .userInfoEndpoint()
+                    .userService(oAuth2UserService)
+                    .and()
+                .successHandler(oAuth2SuccessHandler);
+        }
+
+        http
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
             .headers()
                 .xssProtection().and()

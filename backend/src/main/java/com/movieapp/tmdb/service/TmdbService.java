@@ -38,31 +38,31 @@ public class TmdbService {
     @Cacheable(value = "trending", key = "'movies:trending:' + #timeWindow")
     public Map<String, Object> getTrendingMovies(String timeWindow) {
         String response = tmdbClient.get("/trending/movie/" + timeWindow);
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     @Cacheable(value = "popular", key = "'movies:popular'")
     public Map<String, Object> getPopularMovies() {
         String response = tmdbClient.get("/movie/popular");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     @Cacheable(value = "topRated", key = "'movies:top-rated'")
     public Map<String, Object> getTopRatedMovies() {
         String response = tmdbClient.get("/movie/top_rated");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     @Cacheable(value = "upcoming", key = "'movies:upcoming'")
     public Map<String, Object> getUpcomingMovies() {
         String response = tmdbClient.get("/movie/upcoming");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     @Cacheable(value = "nowPlaying", key = "'movies:now-playing'")
     public Map<String, Object> getNowPlayingMovies() {
         String response = tmdbClient.get("/movie/now_playing");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     @Cacheable(value = "movieDetails", key = "'movies:' + #movieId")
@@ -93,13 +93,13 @@ public class TmdbService {
     @Cacheable(value = "movieDetails", key = "'movies:' + #movieId + ':recommendations'")
     public Map<String, Object> getMovieRecommendations(Long movieId) {
         String response = tmdbClient.get("/movie/" + movieId + "/recommendations");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     @Cacheable(value = "movieDetails", key = "'movies:' + #movieId + ':similar'")
     public Map<String, Object> getSimilarMovies(Long movieId) {
         String response = tmdbClient.get("/movie/" + movieId + "/similar");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     @Cacheable(value = "movieDetails", key = "'movies:' + #movieId + ':reviews'")
@@ -137,31 +137,31 @@ public class TmdbService {
     @Cacheable(value = "trending", key = "'tv:trending:' + #timeWindow")
     public Map<String, Object> getTrendingTv(String timeWindow) {
         String response = tmdbClient.get("/trending/tv/" + timeWindow);
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "tv");
     }
 
     @Cacheable(value = "popular", key = "'tv:popular'")
     public Map<String, Object> getPopularTv() {
         String response = tmdbClient.get("/tv/popular");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "tv");
     }
 
     @Cacheable(value = "topRated", key = "'tv:top-rated'")
     public Map<String, Object> getTopRatedTv() {
         String response = tmdbClient.get("/tv/top_rated");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "tv");
     }
 
     @Cacheable(value = "popular", key = "'tv:airing-today'")
     public Map<String, Object> getAiringTodayTv() {
         String response = tmdbClient.get("/tv/airing_today");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "tv");
     }
 
     @Cacheable(value = "popular", key = "'tv:on-the-air'")
     public Map<String, Object> getOnTheAirTv() {
         String response = tmdbClient.get("/tv/on_the_air");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "tv");
     }
 
     @Cacheable(value = "tvDetails", key = "'tv:' + #tvId")
@@ -204,13 +204,13 @@ public class TmdbService {
     @Cacheable(value = "tvDetails", key = "'tv:' + #tvId + ':recommendations'")
     public Map<String, Object> getTvRecommendations(Long tvId) {
         String response = tmdbClient.get("/tv/" + tvId + "/recommendations");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "tv");
     }
 
     @Cacheable(value = "tvDetails", key = "'tv:' + #tvId + ':similar'")
     public Map<String, Object> getSimilarTv(Long tvId) {
         String response = tmdbClient.get("/tv/" + tvId + "/similar");
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "tv");
     }
 
     @Cacheable(value = "tvDetails", key = "'tv:' + #tvId + ':reviews'")
@@ -242,7 +242,7 @@ public class TmdbService {
         params.put("query", query);
         params.put("page", String.valueOf(page));
         String response = tmdbClient.get("/search/movie", params);
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     @Cacheable(value = "searchResults", key = "'search:tv:' + #query + ':' + #page")
@@ -251,7 +251,7 @@ public class TmdbService {
         params.put("query", query);
         params.put("page", String.valueOf(page));
         String response = tmdbClient.get("/search/tv", params);
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "tv");
     }
 
     @Cacheable(value = "searchResults", key = "'search:person:' + #query + ':' + #page")
@@ -292,13 +292,25 @@ public class TmdbService {
     @Cacheable(value = "discoverResults", key = "'discover:movies:' + #params.hashCode()")
     public Map<String, Object> discoverMovies(Map<String, String> params) {
         String response = tmdbClient.get("/discover/movie", params);
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     @Cacheable(value = "discoverResults", key = "'discover:tv:' + #params.hashCode()")
     public Map<String, Object> discoverTv(Map<String, String> params) {
         String response = tmdbClient.get("/discover/tv", params);
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "tv");
+    }
+
+    @SuppressWarnings("unchecked")
+    private void setMediaTypeOnResults(Map<String, Object> result, String mediaType) {
+        Object resultsObj = result.get("results");
+        if (resultsObj instanceof List) {
+            for (Object item : (List<Object>) resultsObj) {
+                if (item instanceof Map) {
+                    ((Map<String, Object>) item).put("mediaType", mediaType);
+                }
+            }
+        }
     }
 
     // ========== PEOPLE ==========
@@ -353,6 +365,39 @@ public class TmdbService {
     public Map<String, Object> getCompanyDetails(Long companyId) {
         String response = tmdbClient.get("/company/" + companyId);
         return parseGenericResponse(response);
+    }
+
+    private static final List<Long> FEATURED_STUDIO_IDS = Arrays.asList(
+        174L,   // Warner Bros. Pictures
+        2L,     // Walt Disney Pictures
+        33L,    // Universal Pictures
+        4L,     // Paramount Pictures
+        34L,    // Sony Pictures
+        25L,    // 20th Century Studios
+        1632L,  // Lionsgate
+        236503L, // Metro-Goldwyn-Mayer (MGM)
+        41077L, // A24
+        10146L  // Focus Features
+    );
+
+    public List<Map<String, Object>> getFeaturedStudios() {
+        List<Map<String, Object>> studios = new ArrayList<>();
+        for (Long id : FEATURED_STUDIO_IDS) {
+            try {
+                Map<String, Object> company = getCompanyDetails(id);
+                if (company != null && !company.isEmpty() && !company.containsKey("error")) {
+                    Map<String, Object> studio = new LinkedHashMap<>();
+                    studio.put("id", company.get("id"));
+                    studio.put("name", company.get("name"));
+                    studio.put("logoPath", company.get("logo_path"));
+                    studio.put("originCountry", company.get("origin_country"));
+                    studios.add(studio);
+                }
+            } catch (Exception e) {
+                log.warn("Failed to fetch featured studio {}: {}", id, e.getMessage());
+            }
+        }
+        return studios;
     }
 
     // ========== GENRES ==========
@@ -591,7 +636,7 @@ public class TmdbService {
         params.put("with_genres", String.valueOf(genreId));
         params.put("page", String.valueOf(page));
         String response = tmdbClient.get("/discover/movie", params);
-        return parsePaginatedResponse(response);
+        return parsePaginatedResponse(response, "movie");
     }
 
     // ========== HOME SCREEN ==========
@@ -607,6 +652,7 @@ public class TmdbService {
         home.put("topRatedTv", getTopRatedTv().get("results"));
         home.put("upcomingMovies", getUpcomingMovies().get("results"));
         home.put("nowPlayingMovies", getNowPlayingMovies().get("results"));
+        home.put("featuredStudios", getFeaturedStudios());
         return home;
     }
 
@@ -626,6 +672,12 @@ public class TmdbService {
     private Map<String, Object> parsePaginatedResponse(String json) {
         TmdbPaginatedResponse response = parseResponse(json, TmdbPaginatedResponse.class);
         return tmdbMapper.mapPaginatedResponse(response);
+    }
+
+    private Map<String, Object> parsePaginatedResponse(String json, String mediaType) {
+        Map<String, Object> result = parsePaginatedResponse(json);
+        setMediaTypeOnResults(result, mediaType);
+        return result;
     }
 
     private Map<String, Object> parseMovieResponse(String json) {

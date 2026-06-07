@@ -13,6 +13,17 @@ interface AuthState {
   logout: () => void;
 }
 
+function setCookie(name: string, value: string, days: number) {
+  if (typeof document === "undefined") return;
+  const expires = new Date(Date.now() + days * 864e5).toUTCString();
+  document.cookie = `${name}=${value}; path=/; expires=${expires}; SameSite=Lax`;
+}
+
+function clearCookie(name: string) {
+  if (typeof document === "undefined") return;
+  document.cookie = `${name}=; path=/; max-age=0`;
+}
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -26,21 +37,25 @@ export const useAuthStore = create<AuthState>()(
       setTokens: (access, refresh) =>
         set({ accessToken: access, refreshToken: refresh }),
 
-      login: (user, access, refresh) =>
+      login: (user, access, refresh) => {
+        setCookie("movie-auth", access, 1);
         set({
           user,
           accessToken: access,
           refreshToken: refresh,
           isAuthenticated: true,
-        }),
+        });
+      },
 
-      logout: () =>
+      logout: () => {
+        clearCookie("movie-auth");
         set({
           user: null,
           accessToken: null,
           refreshToken: null,
           isAuthenticated: false,
-        }),
+        });
+      },
     }),
     {
       name: "movie-auth",

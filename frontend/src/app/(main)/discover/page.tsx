@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
-import { discoverApi, genresApi } from "@/services/endpoints";
+import { discoverApi, genresApi, searchApi } from "@/services/endpoints";
 import { MediaCard } from "@/components/features/cards/MediaCard";
 import { MovieCardSkeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
@@ -191,6 +191,9 @@ export default function DiscoverPage() {
   const { data: pageData, isFetching, isLoading, isError, error } = useQuery({
     queryKey: ["discover", mediaType, filterKey, page],
     queryFn: () => {
+      if (debouncedSearch) {
+        return (mediaType === "movies" ? searchApi.movies(debouncedSearch, page) : searchApi.tv(debouncedSearch, page));
+      }
       const params = buildParams(page);
       return (mediaType === "movies" ? discoverApi.movies(params) : discoverApi.tv(params));
     },

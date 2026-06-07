@@ -9,7 +9,7 @@ const configuredURL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 const baseURL =
   typeof window === "undefined"
-    ? configuredURL.replace("localhost:8080", "backend:8080")
+    ? configuredURL.replace("localhost:8081", "movie-backend-dev:8080").replace("localhost:8080", "movie-backend:8080")
     : configuredURL;
 
 const api = axios.create({

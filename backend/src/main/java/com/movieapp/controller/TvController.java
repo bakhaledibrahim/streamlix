@@ -1,6 +1,7 @@
 package com.movieapp.controller;
 
 import com.movieapp.common.ApiResponse;
+import com.movieapp.tmdb.service.ImdbReviewService;
 import com.movieapp.tmdb.service.TmdbService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -17,9 +18,11 @@ import java.util.Map;
 public class TvController {
 
     private final TmdbService tmdbService;
+    private final ImdbReviewService imdbReviewService;
 
-    public TvController(TmdbService tmdbService) {
+    public TvController(TmdbService tmdbService, ImdbReviewService imdbReviewService) {
         this.tmdbService = tmdbService;
+        this.imdbReviewService = imdbReviewService;
     }
 
     @GetMapping("/trending/{timeWindow}")
@@ -113,10 +116,17 @@ public class TvController {
     }
 
     @GetMapping("/{id}/reviews")
-    @Operation(summary = "Get TV series reviews")
+    @Operation(summary = "Get TV series reviews from TMDb")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getTvReviews(
             @Parameter(description = "TMDb TV ID") @PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(tmdbService.getTvReviews(id)));
+    }
+
+    @GetMapping("/{id}/imdb-reviews")
+    @Operation(summary = "Get TV series reviews from IMDb")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getTvImdbReviews(
+            @Parameter(description = "TMDb TV ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(imdbReviewService.getTvReviews(id)));
     }
 
     @GetMapping("/{id}/external-ids")

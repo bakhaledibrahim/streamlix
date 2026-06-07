@@ -13,3 +13,7 @@ next.config.ts
 postcss.config.js
 tailwind.config.ts
 package-lock.json
+node_modules/
+.next/cache/
+.next/export/
+.next/types/

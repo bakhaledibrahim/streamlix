@@ -29,6 +29,7 @@ import { Badge } from "@/components/ui/Badge";
 import { DetailSkeleton } from "@/components/ui/Skeleton";
 import { CastCarousel } from "@/components/features/details/CastCarousel";
 import { ContentRow } from "@/components/features/carousel/ContentRow";
+import { Lightbox } from "@/components/features/media/Lightbox";
 import type {
   MovieDetails, CastMember, CrewMember, Video, Review, MediaItem,
   Genre, ProductionCompany,
@@ -133,9 +134,26 @@ export default function MovieDetailPage() {
   });
 
   const { data: reviews } = useQuery({
-    queryKey: ["movie", id, "reviews"],
-    queryFn: () => moviesApi.getReviews(id),
-    select: (res) => res.data.data?.results as Review[] | undefined,
+    queryKey: ["movie", id, "imdb-reviews"],
+    queryFn: () => moviesApi.getImdbReviews(id),
+    select: (res) => {
+      const results: any[] = res.data.data?.results || [];
+      return results
+        .map((r: any) => ({
+          id: r.id || r.review_id,
+          userId: 0,
+          username: r.author || r.author_name || "Anonymous",
+          mediaType: "movie",
+          mediaId: Number(id),
+          content: r.content || r.review_text || "",
+          rating: typeof r.rating === "number" ? r.rating : 0,
+          approved: true,
+          flagged: false,
+          createdAt: r.created_at || r.review_date || "",
+          updatedAt: r.created_at || r.review_date || "",
+        }))
+        .sort(() => Math.random() - 0.5) as Review[];
+    },
   });
 
   const { data: keywords } = useQuery({
@@ -438,7 +456,7 @@ export default function MovieDetailPage() {
 
               <div className="flex flex-wrap items-center gap-1.5 md:gap-2 pt-1 md:pt-2">
                 <Link
-                  href="#watch"
+                  href={`/watch/movie/${id}`}
                   className="inline-flex items-center gap-1.5 md:gap-2 bg-accent hover:bg-accent-light text-white px-4 md:px-6 py-2 md:py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-accent/25"
                 >
                   <Play className="w-3.5 md:w-5 h-3.5 md:h-5 fill-current" />
@@ -878,7 +896,7 @@ export default function MovieDetailPage() {
                 {mediaTab === "images" && (
                   <>
                     {allImages.length > 0 ? (
-                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                      <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-5">
                         {allImages.slice(0, 24).map((img, i) => (
                           <motion.button
                             key={`${img.type}-${i}`}
@@ -1214,52 +1232,6 @@ function TrailerModal({ isOpen, onClose, videoKey }: { isOpen: boolean; onClose:
         <button onClick={onClose} className="absolute -top-12 right-0 text-white/60 hover:text-white transition-colors">
           <X className="w-8 h-8" />
         </button>
-      </div>
-    </motion.div>
-  );
-}
-
-function Lightbox({ images, currentIndex, onClose, onNavigate }: {
-  images: { filePath: string; type: string }[];
-  currentIndex: number | null;
-  onClose: () => void;
-  onNavigate: (i: number | null) => void;
-}) {
-  if (currentIndex === null) return null;
-  const img = images[currentIndex];
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div className="relative max-w-5xl max-h-[90vh] mx-4" onClick={(e) => e.stopPropagation()}>
-        <div className="relative w-full h-full flex items-center justify-center">
-          <Image
-            src={getImageUrl(img.filePath, "original")}
-            alt={`Image ${currentIndex + 1}`}
-            width={800}
-            height={450}
-            className="max-h-[85vh] w-auto object-contain rounded-2xl"
-            unoptimized
-          />
-        </div>
-        <div className="absolute top-4 right-4 flex gap-2">
-          <button onClick={() => onNavigate(currentIndex - 1)} disabled={currentIndex === 0} className="p-2 rounded-full bg-black/50 text-white hover:bg-white/10 disabled:opacity-30 transition-all">
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button onClick={() => onNavigate(currentIndex + 1)} disabled={currentIndex >= images.length - 1} className="p-2 rounded-full bg-black/50 text-white hover:bg-white/10 disabled:opacity-30 transition-all">
-            <ChevronRight className="w-5 h-5" />
-          </button>
-          <button onClick={onClose} className="p-2 rounded-full bg-black/50 text-white hover:bg-white/10 transition-all">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/60 text-sm">
-          {currentIndex + 1} / {images.length}
-        </div>
       </div>
     </motion.div>
   );

@@ -16,11 +16,15 @@ import type {
 
 // Auth
 export const authApi = {
-  register: (data: { username: string; email: string; password: string }) =>
-    api.post<ApiResponse<AuthResponse>>("/auth/register", data),
+  register: (data: {
+    username: string; email: string; password: string;
+    deviceName?: string; deviceType?: string; os?: string; browser?: string; screenResolution?: string;
+  }) => api.post<ApiResponse<AuthResponse>>("/auth/register", data),
 
-  login: (data: { usernameOrEmail: string; password: string; rememberMe?: boolean }) =>
-    api.post<ApiResponse<AuthResponse>>("/auth/login", data),
+  login: (data: {
+    usernameOrEmail: string; password: string; rememberMe?: boolean;
+    deviceName?: string; deviceType?: string; os?: string; browser?: string; screenResolution?: string;
+  }) => api.post<ApiResponse<AuthResponse>>("/auth/login", data),
 
   refresh: (refreshToken: string) =>
     api.post<ApiResponse<AuthResponse>>("/auth/refresh", { refreshToken }),
@@ -35,7 +39,28 @@ export const authApi = {
 
   verifyEmail: (token: string) =>
     api.post("/auth/verify-email", { token }),
+
+  getDevices: () => api.get<ApiResponse<DeviceInfo[]>>("/auth/devices"),
+
+  removeDevice: (id: number) => api.delete(`/auth/devices/${id}`),
+
+  trustDevice: (id: number, trusted: boolean) =>
+    api.post(`/auth/devices/${id}/trust`, null, { params: { trusted } }),
 };
+
+// Types
+export interface DeviceInfo {
+  id: number;
+  deviceName: string;
+  deviceType: string;
+  os: string;
+  browser: string;
+  ipAddress: string;
+  screenResolution: string;
+  trusted: boolean;
+  lastActive: string;
+  createdAt: string;
+}
 
 // Users
 export const userApi = {
@@ -43,6 +68,15 @@ export const userApi = {
 
   updateProfile: (data: Partial<UserProfile>) =>
     api.put<ApiResponse<UserProfile>>("/users/me", data),
+
+  changePassword: (data: { currentPassword: string; newPassword: string }) =>
+    api.put("/users/me/password", data),
+
+  getPreferences: () =>
+    api.get<ApiResponse<{ id: number | null; preferences: string }>>("/users/me/preferences"),
+
+  updatePreferences: (preferences: string) =>
+    api.put<ApiResponse<{ id: number | null; preferences: string }>>("/users/me/preferences", { preferences }),
 
   deleteAccount: () => api.delete("/users/me"),
 };
@@ -89,6 +123,9 @@ export const moviesApi = {
 
   getReviews: (id: number) =>
     api.get<ApiResponse<{ results: any[] }>>(`/movies/${id}/reviews`),
+
+  getImdbReviews: (id: number) =>
+    api.get<ApiResponse<{ results: any[] }>>(`/movies/${id}/imdb-reviews`),
 
   getKeywords: (id: number) =>
     api.get(`/movies/${id}/keywords`),
@@ -158,6 +195,9 @@ export const tvApi = {
 
   getReviews: (id: number) =>
     api.get(`/tv/${id}/reviews`),
+
+  getImdbReviews: (id: number) =>
+    api.get(`/tv/${id}/imdb-reviews`),
 
   getExternalIds: (id: number) =>
     api.get(`/tv/${id}/external-ids`),

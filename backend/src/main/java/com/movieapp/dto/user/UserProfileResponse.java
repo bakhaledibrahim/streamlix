@@ -13,6 +13,7 @@ public class UserProfileResponse {
     private String theme;
     private boolean emailVerified;
     private LocalDateTime createdAt;
+    private String bio;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -32,4 +33,6 @@ public class UserProfileResponse {
     public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getBio() { return bio; }
+    public void setBio(String bio) { this.bio = bio; }
 }

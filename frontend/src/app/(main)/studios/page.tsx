@@ -16,16 +16,16 @@ interface Studio {
 }
 
 const STUDIOS: Studio[] = [
-  { id: 1, name: "Warner Bros.", initials: "WB", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Action, Fantasy, Superhero", gradient: "from-blue-600 to-blue-800" },
+  { id: 174, name: "Warner Bros.", initials: "WB", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Action, Fantasy, Superhero", gradient: "from-blue-600 to-blue-800" },
   { id: 2, name: "Walt Disney Pictures", initials: "D", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Animation, Family, Adventure", gradient: "from-indigo-600 to-purple-600" },
-  { id: 3, name: "Universal Pictures", initials: "U", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Horror, Comedy, Blockbusters", gradient: "from-green-600 to-green-800" },
+  { id: 33, name: "Universal Pictures", initials: "U", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Horror, Comedy, Blockbusters", gradient: "from-green-600 to-green-800" },
   { id: 4, name: "Paramount Pictures", initials: "P", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Action, Sci-Fi, Drama", gradient: "from-yellow-600 to-yellow-800" },
-  { id: 5, name: "Sony Pictures", initials: "S", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Comedy, Thriller, Animation", gradient: "from-red-600 to-red-800" },
-  { id: 6, name: "20th Century Studios", initials: "20", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Sci-Fi, Action, Drama", gradient: "from-blue-700 to-blue-900" },
-  { id: 7, name: "Lionsgate", initials: "L", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Horror, Thriller, Action", gradient: "from-gray-700 to-gray-900" },
-  { id: 8, name: "MGM", initials: "M", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Classics, Action, Drama", gradient: "from-amber-600 to-amber-800" },
-  { id: 9, name: "A24", initials: "A", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Indie, Horror, Arthouse", gradient: "from-orange-500 to-orange-700" },
-  { id: 10, name: "Focus Features", initials: "F", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Indie, Drama, Documentary", gradient: "from-teal-600 to-teal-800" },
+  { id: 34, name: "Sony Pictures", initials: "S", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Comedy, Thriller, Animation", gradient: "from-red-600 to-red-800" },
+  { id: 25, name: "20th Century Studios", initials: "20", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Sci-Fi, Action, Drama", gradient: "from-blue-700 to-blue-900" },
+  { id: 1632, name: "Lionsgate", initials: "L", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Horror, Thriller, Action", gradient: "from-gray-700 to-gray-900" },
+  { id: 236503, name: "MGM", initials: "M", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Classics, Action, Drama", gradient: "from-amber-600 to-amber-800" },
+  { id: 41077, name: "A24", initials: "A", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Indie, Horror, Arthouse", gradient: "from-orange-500 to-orange-700" },
+  { id: 10146, name: "Focus Features", initials: "F", country: "US", countryFlag: "\uD83C\uDDFA\uD83C\uDDF8", knownFor: "Indie, Drama, Documentary", gradient: "from-teal-600 to-teal-800" },
 ];
 
 const GRADIENTS = [

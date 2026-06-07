@@ -1,0 +1,15 @@
+FROM node:20
+
+WORKDIR /app
+
+COPY certs/forcepoint-ca.crt /usr/local/share/ca-certificates/forcepoint-ca.crt
+RUN if [ -f /usr/local/share/ca-certificates/forcepoint-ca.crt ]; then \
+      cat /usr/local/share/ca-certificates/forcepoint-ca.crt >> /etc/ssl/certs/ca-certificates.crt; \
+    fi
+
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+
+EXPOSE 3000
+
+CMD ["sh", "-c", "npm install && npm run dev"]

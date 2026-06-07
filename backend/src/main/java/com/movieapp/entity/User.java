@@ -34,6 +34,9 @@ public class User {
     @Column(length = 20)
     private String theme;
 
+    @Column(columnDefinition = "TEXT")
+    private String bio;
+
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified;
 
@@ -102,6 +105,10 @@ public class User {
     public void setLanguage(String language) { this.language = language; }
     public String getTheme() { return theme; }
     public void setTheme(String theme) { this.theme = theme; }
+
+    public String getBio() { return bio; }
+    public void setBio(String bio) { this.bio = bio; }
+
     public boolean isEmailVerified() { return emailVerified; }
     public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
     public String getVerificationToken() { return verificationToken; }

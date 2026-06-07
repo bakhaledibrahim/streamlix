@@ -38,6 +38,7 @@ const config: Config = {
         "slide-up": "slideUp 0.5s ease-out",
         "slide-down": "slideDown 0.3s ease-out",
         "scale-in": "scaleIn 0.3s ease-out",
+        "slide-in": "slideIn 0.3s ease-out",
         "glow": "glow 2s ease-in-out infinite alternate",
         "shimmer": "shimmer 2s infinite linear",
         "float": "float 6s ease-in-out infinite",
@@ -70,6 +71,10 @@ const config: Config = {
         float: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-10px)" },
+        },
+        slideIn: {
+          "0%": { transform: "translateX(100%)" },
+          "100%": { transform: "translateX(0)" },
         },
       },
       backgroundImage: {

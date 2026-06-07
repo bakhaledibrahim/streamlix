@@ -11,10 +11,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
 @RestController
@@ -41,32 +42,36 @@ public class ImageProxyController {
 
         String tmdbUrl = imageBaseUrl + "/" + size + "/" + fileName;
 
-        try {
-            byte[] imageBytes = tryFetchImage(tmdbUrl, size, fileName);
-            if (imageBytes == null) {
-                return ResponseEntity.notFound().build();
-            }
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(detectContentType(fileName));
-            headers.setCacheControl("public, max-age=86400");
-
-            return ResponseEntity.ok().headers(headers).body(imageBytes);
-        } catch (Exception e) {
-            log.error("Failed to proxy image: {}", e.getMessage());
+        byte[] imageBytes = tryFetchImage(tmdbUrl, size, fileName);
+        if (imageBytes == null) {
             return ResponseEntity.notFound().build();
         }
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(detectContentType(fileName));
+        headers.setCacheControl("public, max-age=86400");
+
+        return ResponseEntity.ok().headers(headers).body(imageBytes);
     }
 
     private byte[] tryFetchImage(String tmdbUrl, String size, String fileName) {
-        // Try direct TMDB CDN first
         byte[] result = fetchUrl(tmdbUrl);
         if (result != null) return result;
 
-        // Fallback: proxy through images.weserv.nl
-        String fallbackUrl = "https://images.weserv.nl/?url=image.tmdb.org/t/p/" + size + "/" + fileName + "&output=jpg";
-        log.info("TMDB CDN blocked, falling back to images.weserv.nl");
-        return fetchUrl(fallbackUrl);
+        String encodedPath = URLEncoder.encode("image.tmdb.org/t/p/" + size + "/" + fileName, StandardCharsets.UTF_8);
+        String[] fallbacks = {
+                "https://images.weserv.nl/?url=" + encodedPath + "&output=jpg",
+                "https://wsrv.nl/?url=" + encodedPath + "&output=jpg",
+                "http://images.weserv.nl/?url=" + encodedPath + "&output=jpg"
+        };
+        for (String url : fallbacks) {
+            result = fetchUrl(url);
+            if (result != null) {
+                log.info("Image fetched via {}", url.split("\\?")[0]);
+                return result;
+            }
+        }
+        return null;
     }
 
     private byte[] fetchUrl(String urlStr) {

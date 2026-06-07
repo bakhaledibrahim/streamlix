@@ -8,16 +8,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useMemo } from "react";
 import {
   Play, Clapperboard, Bookmark, BookmarkCheck, Heart, Share2,
-  Star, ChevronDown, ChevronUp, ExternalLink, MessageSquare,
-  Film, Tv, Calendar, Clock, Globe, Users, Quote, Check,
-  X, Plus, Image as ImageIcon, Maximize2, Monitor,
+  Star, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ExternalLink, MessageSquare,
+  Film, Tv, Calendar, Clock, Globe, Users, Quote,
+  X, Plus, Image as ImageIcon, Maximize2,
 } from "lucide-react";
 import {
   tvApi, favoritesApi, watchlistApi, ratingsApi, reviewsApi,
 } from "@/services/endpoints";
 import {
   getImageUrl, getBackdropUrl, getLogoUrl, formatRating, formatRuntime,
-  formatDate, getYear, truncate, cn,
+  formatDate, getYear, cn,
 } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
 import { RatingCircle } from "@/components/ui/RatingCircle";
@@ -26,21 +26,11 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/Tabs";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { DetailSkeleton } from "@/components/ui/Skeleton";
 import { CastCarousel } from "@/components/features/details/CastCarousel";
+import { SeasonEpisodeBrowser } from "@/components/features/details/SeasonEpisodeBrowser";
 import { ContentRow } from "@/components/features/carousel/ContentRow";
+import { Lightbox } from "@/components/features/media/Lightbox";
 import type { CastMember, CrewMember, Review, MediaItem } from "@/types/api";
 import toast from "react-hot-toast";
-
-interface Episode {
-  id: number;
-  name: string;
-  overview: string;
-  stillPath: string | null;
-  airDate: string;
-  episodeNumber: number;
-  seasonNumber: number;
-  voteAverage: number;
-  voteCount: number;
-}
 
 export default function TvDetailPage() {
   const params = useParams();
@@ -49,7 +39,6 @@ export default function TvDetailPage() {
   const { isAuthenticated } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState("overview");
-  const [expandedSeason, setExpandedSeason] = useState<number | null>(null);
   const [mediaTab, setMediaTab] = useState<"videos" | "images">("videos");
   const [reviewSort, setReviewSort] = useState<"newest" | "highest" | "lowest">("newest");
   const [expandedReviews, setExpandedReviews] = useState<Set<number>>(new Set());
@@ -60,6 +49,7 @@ export default function TvDetailPage() {
   const [isRatingOpen, setIsRatingOpen] = useState(false);
   const [hoverRating, setHoverRating] = useState(0);
   const [showSidebar, setShowSidebar] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const { data: tv, isLoading } = useQuery({
     queryKey: ["tv", id],
@@ -97,9 +87,26 @@ export default function TvDetailPage() {
   });
 
   const { data: reviews } = useQuery({
-    queryKey: ["tv", id, "reviews"],
-    queryFn: () => tvApi.getReviews(id),
-    select: (res) => res.data.data?.results as Review[] | undefined,
+    queryKey: ["tv", id, "imdb-reviews"],
+    queryFn: () => tvApi.getImdbReviews(id),
+    select: (res) => {
+      const results: any[] = res.data.data?.results || [];
+      return results
+        .map((r: any) => ({
+          id: r.id || r.review_id,
+          userId: 0,
+          username: r.author || r.author_name || "Anonymous",
+          mediaType: "tv",
+          mediaId: Number(id),
+          content: r.content || r.review_text || "",
+          rating: typeof r.rating === "number" ? r.rating : 0,
+          approved: true,
+          flagged: false,
+          createdAt: r.created_at || r.review_date || "",
+          updatedAt: r.created_at || r.review_date || "",
+        }))
+        .sort(() => Math.random() - 0.5) as Review[];
+    },
   });
 
   const { data: externalIds } = useQuery({
@@ -118,13 +125,6 @@ export default function TvDetailPage() {
     queryKey: ["tv", id, "similar"],
     queryFn: () => tvApi.getSimilar(id),
     select: (res) => res.data.data?.results as MediaItem[] | undefined,
-  });
-
-  const { data: seasonEpisodes, isLoading: loadingEpisodes } = useQuery({
-    queryKey: ["tv", id, "season", expandedSeason],
-    queryFn: () => tvApi.getSeason(id, expandedSeason!),
-    select: (res) => res.data.data?.episodes as Episode[],
-    enabled: expandedSeason !== null,
   });
 
   const { data: userFavorites } = useQuery({
@@ -316,7 +316,7 @@ export default function TvDetailPage() {
               )}
 
               <div className="flex flex-wrap items-center gap-1.5 md:gap-2 pt-1 md:pt-2">
-                <Link href="#watch" className="inline-flex items-center gap-1.5 md:gap-2 bg-accent hover:bg-accent-light text-white px-4 md:px-6 py-2 md:py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-accent/25">
+                <Link href={`/watch/tv/${id}/1/1`} className="inline-flex items-center gap-1.5 md:gap-2 bg-accent hover:bg-accent-light text-white px-4 md:px-6 py-2 md:py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-accent/25">
                   <Play className="w-3.5 md:w-5 h-3.5 md:h-5 fill-current" />
                   Watch Now
                 </Link>
@@ -425,7 +425,7 @@ export default function TvDetailPage() {
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                       {tv.seasons.slice(0, 4).map((s: any) => (
-                        <button key={s.id} onClick={() => { setExpandedSeason(s.seasonNumber); setActiveTab("seasons"); }} className="glass rounded-xl overflow-hidden hover:bg-white/5 transition-colors group text-left">
+                        <button key={s.id} onClick={() => setActiveTab("seasons")} className="glass rounded-xl overflow-hidden hover:bg-white/5 transition-colors group text-left">
                           <div className="relative aspect-[2/3] bg-white/5">
                             {s.posterPath ? (
                               <Image src={getImageUrl(s.posterPath, "w342")} alt={s.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -474,88 +474,8 @@ export default function TvDetailPage() {
         )}
 
         {activeTab === "seasons" && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {tv.seasons?.map((season: any) => (
-                <div key={season.id}>
-                  <button
-                    onClick={() => setExpandedSeason(expandedSeason === season.seasonNumber ? null : season.seasonNumber)}
-                    className="w-full glass rounded-xl overflow-hidden hover:bg-white/5 transition-colors group text-left"
-                  >
-                    <div className="relative aspect-[2/3] bg-white/5">
-                      {season.posterPath ? (
-                        <Image src={getImageUrl(season.posterPath, "w342")} alt={season.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20">
-                          <span className="text-5xl font-bold text-white/20">S{season.seasonNumber}</span>
-                        </div>
-                      )}
-                      {season.voteAverage > 0 && (
-                        <div className="absolute top-2 right-2"><RatingCircle rating={season.voteAverage} size="sm" /></div>
-                      )}
-                      {expandedSeason === season.seasonNumber && (
-                        <div className="absolute top-2 left-2 bg-primary text-white text-xs px-2 py-0.5 rounded-full">Open</div>
-                      )}
-                    </div>
-                    <div className="p-3">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium truncate text-white">{season.name}</p>
-                        {expandedSeason === season.seasonNumber ? <ChevronUp className="w-4 h-4 text-white/40 flex-shrink-0" /> : <ChevronDown className="w-4 h-4 text-white/40 flex-shrink-0" />}
-                      </div>
-                      <p className="text-xs text-white/40">{season.episodeCount} Episodes</p>
-                      {season.airDate && <p className="text-xs text-white/30">{getYear(season.airDate)}</p>}
-                    </div>
-                  </button>
-
-                  {expandedSeason === season.seasonNumber && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="mt-4 space-y-3 col-span-full"
-                    >
-                      {season.overview && <p className="text-sm text-white/50 px-1">{truncate(season.overview, 200)}</p>}
-                      {loadingEpisodes ? (
-                        <div className="flex items-center justify-center py-8">
-                          <div className="skeleton h-4 w-32 rounded" />
-                        </div>
-                      ) : seasonEpisodes && seasonEpisodes.length > 0 ? (
-                        <div className="space-y-2">
-                          {seasonEpisodes.map((ep: Episode) => (
-                            <div key={ep.id} className="glass rounded-xl p-4 flex gap-4 hover:bg-white/5 transition-colors">
-                              {ep.stillPath ? (
-                                <div className="flex-shrink-0 w-28 aspect-video rounded-lg overflow-hidden bg-white/5">
-                                  <Image src={getImageUrl(ep.stillPath, "w185")} alt={ep.name} width={112} height={63} className="object-cover w-full h-full" />
-                                </div>
-                              ) : (
-                                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-sm font-bold text-primary-light">
-                                  {ep.episodeNumber}
-                                </div>
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-3 mb-1">
-                                  <h4 className="text-sm font-medium text-white truncate">{ep.episodeNumber}. {ep.name}</h4>
-                                  {ep.voteAverage > 0 && <Badge variant="accent">{formatRating(ep.voteAverage)}</Badge>}
-                                </div>
-                                {ep.overview && <p className="text-xs text-white/40 line-clamp-2">{ep.overview}</p>}
-                                <div className="flex items-center gap-3 mt-2 text-xs text-white/30">
-                                  {ep.airDate && <span>{formatDate(ep.airDate)}</span>}
-                                  <button className="ml-auto text-accent hover:text-accent-light flex items-center gap-1">
-                                    <Check className="w-3 h-3" /> Mark watched
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-sm text-white/30 text-center py-4">No episode details available</p>
-                      )}
-                    </motion.div>
-                  )}
-                </div>
-              ))}
-            </div>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <SeasonEpisodeBrowser tvId={id} seasons={tv.seasons} />
           </motion.div>
         )}
 
@@ -629,15 +549,22 @@ export default function TvDetailPage() {
             {mediaTab === "images" && (
               <>
                 {allImages.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {allImages.slice(0, 24).map((img, i) => (
-                      <div key={`${img.type}-${i}`} className={cn("relative rounded-xl overflow-hidden group cursor-pointer", img.type === "poster" ? "aspect-[2/3]" : "aspect-video")}>
+                      <motion.button
+                        key={`${img.type}-${i}`}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: i * 0.03 }}
+                        onClick={() => setLightboxIndex(i)}
+                        className={cn("relative rounded-xl overflow-hidden group cursor-pointer text-left", img.type === "poster" ? "aspect-[2/3]" : "aspect-video")}
+                      >
                         <Image src={getImageUrl(img.filePath, img.type === "poster" ? "w342" : "w780")} alt={`${img.type} ${i + 1}`} fill className="object-cover group-hover:scale-110 transition-transform duration-500" unoptimized />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                           <Maximize2 className="w-6 h-6 text-white" />
                         </div>
                         <Badge variant="outline" className="absolute bottom-2 left-2">{img.type === "poster" ? "Poster" : "Backdrop"}</Badge>
-                      </div>
+                      </motion.button>
                     ))}
                   </div>
                 ) : (
@@ -719,6 +646,8 @@ export default function TvDetailPage() {
           <ContentRow title="Similar Shows" items={similar} />
         )}
       </section>
+
+      <Lightbox images={allImages} currentIndex={lightboxIndex} onClose={() => setLightboxIndex(null)} onNavigate={setLightboxIndex} />
     </div>
   );
 }

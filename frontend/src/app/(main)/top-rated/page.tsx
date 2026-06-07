@@ -104,7 +104,7 @@ export default function TopRatedPage() {
               <span className="absolute -top-1 -right-1 z-10 badge-primary text-[10px] px-2 py-0.5">
                 {item.voteAverage.toFixed(1)}
               </span>
-              <MediaCard item={item} size="md" index={i} />
+              <MediaCard item={{ ...item, mediaType: mediaType === "tv" ? "tv" : "movie" }} size="md" index={i} />
             </div>
           ))}
         </motion.div>

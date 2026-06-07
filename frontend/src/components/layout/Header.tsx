@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 import { useAuthStore } from "@/store/authStore";
 import { useUIStore } from "@/store/uiStore";
 import {
@@ -19,7 +20,6 @@ import {
   Film,
   Tv,
   Flame,
-  Users,
   User,
   Heart,
   Bookmark,
@@ -36,8 +36,8 @@ const navLinks = [
   { href: "/universes", label: "Universes", icon: Globe },
   { href: "/movies", label: "Movies", icon: Film },
   { href: "/tv", label: "TV Shows", icon: Tv },
+  { href: "/animations", label: "Animations", icon: Clapperboard },
   { href: "/trending", label: "Trending", icon: Flame },
-  { href: "/community", label: "Community", icon: Users },
 ];
 
 const userLinks = [
@@ -52,6 +52,7 @@ const userLinks = [
 export function Header() {
   const pathname = usePathname();
   const { isAuthenticated, user } = useAuthStore();
+  const { logout: logoutMutation } = useAuth();
   const { setSearchOpen } = useUIStore();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isProfileOpen, setProfileOpen] = useState(false);
@@ -182,7 +183,7 @@ export function Header() {
                         <button
                           onClick={() => {
                             setProfileOpen(false);
-                            useAuthStore.getState().logout();
+                            logoutMutation();
                           }}
                           className="flex items-center gap-3 w-full px-3 py-2.5 text-sm text-white/70 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
                         >
@@ -197,13 +198,13 @@ export function Header() {
             ) : (
               <div className="hidden sm:flex items-center gap-2">
                 <Link
-                  href="/signin"
+                  href="/auth/login"
                   className="px-5 py-2 text-sm font-medium text-white/80 hover:text-white transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
-                  href="/signup"
+                  href="/auth/register"
                   className="px-5 py-2 text-sm font-medium bg-primary hover:bg-primary-dark text-white rounded-full transition-all"
                 >
                   Get Started
@@ -281,7 +282,7 @@ export function Header() {
                   <button
                     onClick={() => {
                       setMobileMenuOpen(false);
-                      useAuthStore.getState().logout();
+                      logoutMutation();
                     }}
                     className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5 transition-colors"
                   >

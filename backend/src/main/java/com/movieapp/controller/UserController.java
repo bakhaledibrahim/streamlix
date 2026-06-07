@@ -1,7 +1,10 @@
 package com.movieapp.controller;
 
 import com.movieapp.common.ApiResponse;
+import com.movieapp.dto.user.ChangePasswordRequest;
 import com.movieapp.dto.user.UpdateProfileRequest;
+import com.movieapp.dto.user.UserPreferenceRequest;
+import com.movieapp.dto.user.UserPreferenceResponse;
 import com.movieapp.dto.user.UserProfileResponse;
 import com.movieapp.security.CurrentUser;
 import com.movieapp.security.UserPrincipal;
@@ -38,6 +41,31 @@ public class UserController {
             @Valid @RequestBody UpdateProfileRequest request) {
         UserProfileResponse profile = userService.updateProfile(currentUser.getId(), request);
         return ResponseEntity.ok(ApiResponse.success("Profile updated", profile));
+    }
+
+    @PutMapping("/me/password")
+    @Operation(summary = "Change current user password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @CurrentUser UserPrincipal currentUser,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        userService.changePassword(currentUser.getId(), request);
+        return ResponseEntity.ok(ApiResponse.success("Password changed", null));
+    }
+
+    @GetMapping("/me/preferences")
+    @Operation(summary = "Get user preferences")
+    public ResponseEntity<ApiResponse<UserPreferenceResponse>> getPreferences(@CurrentUser UserPrincipal currentUser) {
+        UserPreferenceResponse prefs = userService.getPreferences(currentUser.getId());
+        return ResponseEntity.ok(ApiResponse.success(prefs));
+    }
+
+    @PutMapping("/me/preferences")
+    @Operation(summary = "Update user preferences")
+    public ResponseEntity<ApiResponse<UserPreferenceResponse>> updatePreferences(
+            @CurrentUser UserPrincipal currentUser,
+            @Valid @RequestBody UserPreferenceRequest request) {
+        UserPreferenceResponse prefs = userService.updatePreferences(currentUser.getId(), request);
+        return ResponseEntity.ok(ApiResponse.success("Preferences updated", prefs));
     }
 
     @DeleteMapping("/me")

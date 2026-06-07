@@ -1,0 +1,52 @@
+services:
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: movie-frontend-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - WATCHPACK_POLLING=true
+      - NEXT_TELEMETRY_DISABLED=1
+      - NEXT_PUBLIC_API_URL=http://localhost:8081/api/v1
+      - NODE_OPTIONS=--max-old-space-size=4096
+    mem_limit: 4g
+    networks:
+      - movie-network
+
+  backend-dev:
+    image: maven:3.8-openjdk-17
+    container_name: movie-backend-dev
+    ports:
+      - "8081:8080"
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - ~/.m2:/root/.m2
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://movie-postgres:5432/moviedb
+      SPRING_DATASOURCE_USERNAME: movieapp
+      SPRING_DATASOURCE_PASSWORD: movieapp_secret
+      SPRING_REDIS_HOST: movie-redis
+      SPRING_REDIS_PORT: 6379
+      TMDB_API_KEY: 241d50efcf2f6a3f37539c5e2a659167
+      JWT_ACCESS_SECRET: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970337336763979244226452948404D635166546A576E5A7234753778214125442A47
+      JWT_REFRESH_SECRET: 504E635266556A586E3272357538782F413F4428472B4B6250645367566B5970337336763979244226452948404D635166546A576E5A7234753778214125442A47
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DEVTOOLS_RESTART_ENABLED: "true"
+    networks:
+      - movie-network
+    command: >
+      sh -c "
+        if [ -f certs/forcepoint-ca.crt ]; then
+          cp certs/forcepoint-ca.crt /usr/local/share/ca-certificates/forcepoint-ca.crt 2>/dev/null;
+          cat /usr/local/share/ca-certificates/forcepoint-ca.crt >> /etc/ssl/certs/ca-certificates.crt 2>/dev/null;
+          keytool -import -trustcacerts -keystore /opt/java/openjdk/lib/security/cacerts -storepass changeit -noprompt -alias forcepoint -file /tmp/forcepoint-ca.crt 2>/dev/null || true;
+        fi;
+        mvn spring-boot:run -Dspring-boot.run.profiles=dev
+      "

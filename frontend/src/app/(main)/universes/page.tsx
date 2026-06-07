@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { getImageUrl } from "@/lib/utils";
+import { useState } from "react";
 import {
   Globe, Zap, Sword, Wand, Sparkles, Film, Star, ArrowRight,
 } from "lucide-react";
@@ -46,6 +48,8 @@ const UNIVERSES: UniverseMeta[] = [
 ];
 
 export default function UniversesPage() {
+  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
+
   return (
     <div className="min-h-screen" style={{ background: "#0A0A0F" }}>
       {/* Hero */}
@@ -82,12 +86,15 @@ export default function UniversesPage() {
                 style={{ boxShadow: `0 8px 32px ${universe.primary}22` }}
               >
                 <div className="absolute inset-0">
-                  <Image
-                    src={`https://image.tmdb.org/t/p/w780${universe.backdrop}`}
-                    alt={universe.name}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
+                  {!failedImages.has(universe.slug) && (
+                    <Image
+                      src={getImageUrl(universe.backdrop, "w780")}
+                      alt={universe.name}
+                      fill
+                      className="object-cover transition-transform duration-700 group-hover:scale-110"
+                      onError={() => setFailedImages(prev => new Set(prev).add(universe.slug))}
+                    />
+                  )}
                   <div className="absolute inset-0" style={{
                     background: `linear-gradient(to top, ${universe.primary}cc 0%, ${universe.primary}44 40%, transparent 70%)`,
                   }} />

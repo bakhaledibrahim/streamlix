@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useState, useRef, useEffect } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
 import {
-  User, Lock, Bell, Palette, Globe, Play, Accessibility, Shield,
+  User, Lock, Bell, Palette, Play, Accessibility, Shield,
   Camera, ChevronRight, Download, Trash2, Check, X, Eye, EyeOff,
-  AlertTriangle, CreditCard,
+  AlertTriangle, CreditCard, Globe,
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { userApi } from "@/services/endpoints";
@@ -101,8 +101,17 @@ function SectionCard({ title, icon: Icon, children }: { title: string; icon: Rea
 
 function Divider() { return <div className="divider" />; }
 
+const DEFAULT_PREFS = {
+  privacy: { showActivity: true, showWatchlist: false, showFavorites: false, showReviews: true, showEmail: false },
+  notifications: { newEpisode: true, upcomingReleases: true, watchlistUpdates: false, recommendations: true, newFollowers: true, reviewReplies: true, newsletter: false, productUpdates: false, emailFrequency: "immediately" },
+  appearance: { accentColor: "purple", fontSize: "medium", reduceMotion: false, reduceTransparency: false },
+  playback: { defaultQuality: "auto", autoplayNext: true, autoplayPreviews: false, defaultSubtitle: true, rememberPosition: true },
+  accessibility: { captions: true, captionSize: "medium", captionOpacity: 80, highContrast: false, screenReader: false },
+};
+
 export default function SettingsPage() {
   const { user, isAuthenticated, setUser, logout } = useAuthStore();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabId>("profile");
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -115,38 +124,57 @@ export default function SettingsPage() {
     email: user?.email || "",
     country: user?.country || "",
     language: user?.language || "en",
-    bio: "",
+    bio: user?.bio || "",
   });
 
-  const [privacySettings, setPrivacySettings] = useState({
-    showActivity: true, showWatchlist: false, showFavorites: false, showReviews: true, showEmail: false,
-  });
+  const [privacySettings, setPrivacySettings] = useState(DEFAULT_PREFS.privacy);
+  const [notificationSettings, setNotificationSettings] = useState(DEFAULT_PREFS.notifications);
+  const [appearanceSettings, setAppearanceSettings] = useState(DEFAULT_PREFS.appearance);
+  const [playbackSettings, setPlaybackSettings] = useState(DEFAULT_PREFS.playback);
+  const [accessibilitySettings, setAccessibilitySettings] = useState(DEFAULT_PREFS.accessibility);
 
-  const [notificationSettings, setNotificationSettings] = useState({
-    newEpisode: true, upcomingReleases: true, watchlistUpdates: false, recommendations: true,
-    newFollowers: true, reviewReplies: true, newsletter: false, productUpdates: false, emailFrequency: "immediately",
-  });
-
-  const [appearanceSettings, setAppearanceSettings] = useState({
-    theme: "dark", accentColor: "purple", fontSize: "medium", reduceMotion: false, reduceTransparency: false,
-  });
-
-  const [playbackSettings, setPlaybackSettings] = useState({
-    defaultQuality: "auto", autoplayNext: true, autoplayPreviews: false, defaultSubtitle: true, rememberPosition: true,
-  });
-
-  const [accessibilitySettings, setAccessibilitySettings] = useState({
-    captions: true, captionSize: "medium", captionOpacity: 80, highContrast: false, screenReader: false,
-  });
+  const [newAvatar, setNewAvatar] = useState<string | null>(null);
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "", newPassword: "", confirmPassword: "",
   });
 
+  const { data: prefsData } = useQuery({
+    queryKey: ["preferences"],
+    queryFn: () => userApi.getPreferences(),
+    enabled: isAuthenticated,
+    select: (res) => res.data?.data?.preferences,
+  });
+
+  useEffect(() => {
+    if (prefsData) {
+      try {
+        const parsed = JSON.parse(prefsData);
+        if (parsed.privacy) setPrivacySettings({ ...DEFAULT_PREFS.privacy, ...parsed.privacy });
+        if (parsed.notifications) setNotificationSettings({ ...DEFAULT_PREFS.notifications, ...parsed.notifications });
+        if (parsed.appearance) setAppearanceSettings({ ...DEFAULT_PREFS.appearance, ...parsed.appearance });
+        if (parsed.playback) setPlaybackSettings({ ...DEFAULT_PREFS.playback, ...parsed.playback });
+        if (parsed.accessibility) setAccessibilitySettings({ ...DEFAULT_PREFS.accessibility, ...parsed.accessibility });
+      } catch {}
+    }
+  }, [prefsData]);
+
   const updateProfileMutation = useMutation({
-    mutationFn: (data: { username: string; country: string; language: string }) => userApi.updateProfile(data),
-    onSuccess: (res) => { setUser(res.data.data); toast.success("Profile updated successfully"); },
+    mutationFn: (data: { username: string; country: string; language: string; bio: string }) => userApi.updateProfile(data),
+    onSuccess: (res) => { setUser(res.data.data); setNewAvatar(null); toast.success("Profile updated"); },
     onError: () => toast.error("Failed to update profile"),
+  });
+
+  const changePasswordMutation = useMutation({
+    mutationFn: (data: { currentPassword: string; newPassword: string }) => userApi.changePassword(data),
+    onSuccess: () => { toast.success("Password changed"); setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" }); },
+    onError: (err: any) => toast.error(err.response?.data?.message || "Failed to change password"),
+  });
+
+  const savePreferencesMutation = useMutation({
+    mutationFn: (prefs: any) => userApi.updatePreferences(JSON.stringify(prefs)),
+    onSuccess: () => toast.success("Preferences saved"),
+    onError: () => toast.error("Failed to save preferences"),
   });
 
   const deleteAccountMutation = useMutation({
@@ -169,15 +197,34 @@ export default function SettingsPage() {
   }
 
   const handleAvatarClick = () => fileInputRef.current?.click();
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => { if (e.target.files?.[0]) toast.success("Avatar updated"); };
-  const handleSaveProfile = () => { updateProfileMutation.mutate({ username: profileForm.username, country: profileForm.country, language: profileForm.language }); };
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setNewAvatar(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+  const handleSaveProfile = () => {
+    const data: any = { username: profileForm.username, country: profileForm.country, language: profileForm.language, bio: profileForm.bio };
+    if (newAvatar) data.avatar = newAvatar;
+    updateProfileMutation.mutate(data);
+  };
   const handleDeleteAccount = () => { deleteAccountMutation.mutate(); setShowDeleteConfirm(false); };
   const handlePasswordChange = (e: React.FormEvent) => {
     e.preventDefault();
     if (passwordForm.newPassword !== passwordForm.confirmPassword) { toast.error("Passwords do not match"); return; }
-    if (passwordForm.newPassword.length < 8) { toast.error("Password must be at least 8 characters"); return; }
-    toast.success("Password updated successfully");
-    setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+    if (passwordForm.newPassword.length < 6) { toast.error("Password must be at least 6 characters"); return; }
+    changePasswordMutation.mutate({ currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword });
+  };
+
+  const saveAllPreferences = () => {
+    savePreferencesMutation.mutate({
+      privacy: privacySettings,
+      notifications: notificationSettings,
+      appearance: appearanceSettings,
+      playback: playbackSettings,
+      accessibility: accessibilitySettings,
+    });
   };
 
   const tabVariants = { enter: { opacity: 0, y: 12 }, center: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -12 } };
@@ -185,7 +232,13 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen pb-16">
       <div className="max-w-4xl mx-auto px-4 lg:px-8 pt-8 lg:pt-12">
-        <h1 className="text-3xl lg:text-4xl font-bold text-gradient mb-8">Settings</h1>
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl lg:text-4xl font-bold text-gradient">Settings</h1>
+          <button onClick={saveAllPreferences} disabled={savePreferencesMutation.isPending} className="btn-primary px-6 py-2.5 rounded-xl text-sm flex items-center gap-2">
+            {savePreferencesMutation.isPending ? (<span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />) : (<Check className="w-4 h-4" />)}
+            Save All
+          </button>
+        </div>
 
         <div className="flex gap-1 overflow-x-auto scrollbar-hide pb-4 -mx-4 px-4 lg:mx-0 lg:px-0 sticky top-0 z-30 bg-[#0B0B0F]/80 backdrop-blur-xl mb-6 rounded-xl py-2">
           <div className="pill-nav flex-nowrap">
@@ -209,7 +262,11 @@ export default function SettingsPage() {
                 <div className="flex items-center gap-6">
                   <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
                     <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#6C5CE7] to-[#00D4AA] flex items-center justify-center text-3xl font-bold text-white overflow-hidden">
-                      {user?.username?.[0]?.toUpperCase()}
+                      {newAvatar || user?.avatar ? (
+                        <img src={newAvatar || user!.avatar!} alt="Avatar" className="w-full h-full object-cover" />
+                      ) : (
+                        user?.username?.[0]?.toUpperCase()
+                      )}
                     </div>
                     <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><Camera className="w-6 h-6 text-white" /></div>
                   </div>
@@ -271,7 +328,7 @@ export default function SettingsPage() {
                 <Divider />
                 <Toggle label="Show email on profile" description="Display your email on your public profile" enabled={privacySettings.showEmail} onChange={(v) => setPrivacySettings({ ...privacySettings, showEmail: v })} />
               </SectionCard>
-              <SectionCard title="Data" icon={Download}>
+              <SectionCard title="Data" icon={Globe}>
                 <p className="text-sm text-white/40">Manage your personal data and account</p>
                 <div className="flex flex-wrap gap-3 pt-2">
                   <button className="btn-secondary px-6 py-2.5 rounded-xl text-sm flex items-center gap-2"><Download className="w-4 h-4" /> Download my data</button>
@@ -434,7 +491,9 @@ export default function SettingsPage() {
                       <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white">{showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
                     </div>
                   </div>
-                  <button type="submit" className="btn-primary px-8 py-3 rounded-xl text-sm">Update Password</button>
+                  <button type="submit" disabled={changePasswordMutation.isPending} className="btn-primary px-8 py-3 rounded-xl text-sm">
+                    {changePasswordMutation.isPending ? "Changing..." : "Update Password"}
+                  </button>
                 </form>
               </SectionCard>
 

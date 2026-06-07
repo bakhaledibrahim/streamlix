@@ -1,6 +1,7 @@
 package com.movieapp.controller;
 
 import com.movieapp.common.ApiResponse;
+import com.movieapp.tmdb.service.ImdbReviewService;
 import com.movieapp.tmdb.service.TmdbService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -17,9 +18,11 @@ import java.util.Map;
 public class MovieController {
 
     private final TmdbService tmdbService;
+    private final ImdbReviewService imdbReviewService;
 
-    public MovieController(TmdbService tmdbService) {
+    public MovieController(TmdbService tmdbService, ImdbReviewService imdbReviewService) {
         this.tmdbService = tmdbService;
+        this.imdbReviewService = imdbReviewService;
     }
 
     @GetMapping("/trending/{timeWindow}")
@@ -100,6 +103,13 @@ public class MovieController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> getMovieReviews(
             @Parameter(description = "TMDb movie ID") @PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(tmdbService.getMovieReviews(id)));
+    }
+
+    @GetMapping("/{id}/imdb-reviews")
+    @Operation(summary = "Get movie reviews from IMDb")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getMovieImdbReviews(
+            @Parameter(description = "TMDb movie ID") @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(imdbReviewService.getMovieReviews(id)));
     }
 
     @GetMapping("/{id}/keywords")

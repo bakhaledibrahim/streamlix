@@ -35,10 +35,26 @@ export function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
+let envMode: "home" | "work" = "work";
+
+export function initEnvMode(): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => { envMode = "home"; resolve(); };
+    img.onerror = () => { envMode = "work"; resolve(); };
+    img.src = "https://image.tmdb.org/t/p/w92/qJ2tW6WMUDux911M1D3r0Z7xrP0.jpg";
+    setTimeout(() => resolve(), 3000);
+  });
+}
+
 export function getImageUrl(path: string | null, size: string = "w500"): string {
   if (!path) return "/images/placeholder.jpg";
   const fileName = path.startsWith("/") ? path.slice(1) : path;
-  return `http://localhost:8080/api/v1/img/${size}/${fileName}`;
+  if (envMode === "home") {
+    return `https://image.tmdb.org/t/p/${size}/${fileName}`;
+  }
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+  return `${apiBase}/img/${size}/${fileName}`;
 }
 
 export function getBackdropUrl(path: string | null): string {

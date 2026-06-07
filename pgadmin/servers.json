@@ -1,0 +1,14 @@
+{
+    "Servers": {
+        "1": {
+            "Name": "Streamlix PostgreSQL",
+            "Group": "Servers",
+            "Host": "postgres",
+            "Port": 5432,
+            "MaintenanceDB": "moviedb",
+            "Username": "movieapp",
+            "Password": "movieapp_secret",
+            "SSLMode": "prefer"
+        }
+    }
+}
